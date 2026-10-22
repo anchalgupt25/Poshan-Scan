@@ -29,7 +29,7 @@ export default function BotScreen() {
     'Why was this flagged?',
     'How much sugar is too much for a toddler?',
     'Is my child getting enough iron?',
-    'What are good Walmart-brand alternatives?',
+    'What are good store-brand alternatives?',
   ]);
   const scrollRef = useRef(null);
 

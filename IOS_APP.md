@@ -33,9 +33,8 @@ stay true:
 | **Apple Developer Program** | Check | [developer.apple.com/programs](https://developer.apple.com/programs/) — $99/yr, enrollment can take hours to a week |
 | Node + npm | ✅ v20.20.2 | — |
 
-> **npm proxy note.** `~/.npmrc` points npm at `sysproxy.wal-mart.com`, which
-> only resolves on the Walmart network. `frontend/.npmrc` overrides that for
-> this project via `noproxy`. Don't delete it or installs will hang off-VPN.
+> **npm registry note.** `frontend/.npmrc` pins installs to the public npm
+> registry and bypasses any proxy set in a global `~/.npmrc`.
 
 ---
 

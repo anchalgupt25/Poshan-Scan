@@ -1,8 +1,8 @@
 """Nouri Scan — FastAPI backend.
 
 Child food scoring API. Deterministic scoring, no LLM needed to start.
-Nouri chatbot: rule-based engine with Element LLM Gateway hook
-(set ELEMENT_LLM_API_KEY env var to enable).
+Nouri chatbot: Anthropic Claude when ANTHROPIC_API_KEY is set,
+otherwise a rule-based engine.
 
 Disclaimer: All output is educational information only — not medical advice.
 """
