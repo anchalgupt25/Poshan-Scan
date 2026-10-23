@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nouri Agent</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#B5502F}a:hover{color:#8B3A28}
+button,input{font-family:'DM Sans',sans-serif}
+input::placeholder{color:#8A7A6C}
+@keyframes nRing{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.6);opacity:0}}
+@keyframes nDot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+@keyframes nPop{0%{transform:translateY(8px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes nScan{0%{top:12%}50%{top:82%}100%{top:12%}}
+@keyframes nSpin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; display: flex; flex-direction: column; background: #FBF6EE; color: #3A2E26; font-family: 'DM Sans', sans-serif; overflow: hidden; box-sizing: border-box">
+
+<sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+<main style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 8px 16px 128px 16px">
+<div style="height: 56px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0">
+<div style="display: flex; align-items: center; gap: 8px">
+<svg width="34" height="34" viewBox="0 0 400 400" role="img" aria-label="Nouri"><circle cx="200" cy="200" r="190" fill="#D8694A"></circle><path d="M128 278 Q128 162 200 162 Q272 162 272 278" fill="none" stroke="#FBF6EE" stroke-width="30" stroke-linecap="round"></path><path d="M200 162 Q226 116 270 124 Q262 170 218 178 Z" fill="#A9CB9B"></path></svg>
+<span style="font-family: 'Fraunces', serif; font-weight: 700; font-size: 26px; letter-spacing: -0.5px">nouri</span>
+</div>
+<button onClick="{{openKidSwitch}}" aria-label="Switch child. Now: {{kid.name}}" style="min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border: 1px solid #EADFCB; border-radius: 999px; background: #FFFFFF; color: #3A2E26; cursor: pointer">
+<span style="width: 34px; height: 34px; border-radius: 999px; background: {{kid.avatarBg}}; color: #3A2E26; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center">{{kid.initial}}</span>
+<span style="font-size: 14px; font-weight: 600">{{kid.name}} · {{kid.ageShort}}</span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+</div>
+
+<section style="background: #FFFFFF; border: 1px solid #EADFCB; border-radius: 28px; padding: 18px 16px 16px 16px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 10px 26px rgba(58,46,38,0.06)">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="position: relative; width: 44px; height: 44px; flex-shrink: 0">
+<span style="position: absolute; inset: 0; border-radius: 999px; background: #D8694A; animation: nRing 2.6s ease-out infinite"></span>
+<svg width="44" height="44" viewBox="0 0 400 400" aria-hidden="true" style="position: absolute; inset: 0"><circle cx="200" cy="200" r="200" fill="#D8694A"></circle><path d="M128 278 Q128 162 200 162 Q272 162 272 278" fill="none" stroke="#FBF6EE" stroke-width="30" stroke-linecap="round"></path><path d="M200 162 Q226 116 270 124 Q262 170 218 178 Z" fill="#A9CB9B"></path></svg>
+</div>
+<div style="display: flex; flex-direction: column; gap: 1px">
+<span style="font-family: 'Fraunces', serif; font-weight: 700; font-size: 17px">Nouri</span>
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #6A5A4E"><span style="width: 7px; height: 7px; border-radius: 999px; background: #3F6B45"></span>Knows {{kid.name}}’s profile and past checks</span>
+</div>
+</div>
+<p style="margin: 0; font-family: 'Fraunces', serif; font-weight: 600; font-size: 27px; line-height: 1.15; letter-spacing: -0.4px">{{homeLine}}</p>
+<div style="display: flex; gap: 8px; align-items: center">
+<button onClick="{{openChat}}" style="flex: 1; min-height: 54px; display: flex; align-items: center; padding: 0 18px; border: 1px solid #E2D4BD; border-radius: 999px; background: #FBF6EE; color: #6A5A4E; font-size: 15.5px; cursor: pointer; text-align: left">Ask Nouri, or show a food</button>
+<button onClick="{{openScan}}" aria-label="Check a food with the camera" style="width: 54px; height: 54px; flex-shrink: 0; border: none; border-radius: 999px; background: #B5502F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H8l1.5-2h5L16 6h1.5A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"></path><circle cx="12" cy="12.5" r="3.5"></circle></svg>
+</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{starters}}" as="st" hint-placeholder-count="4">
+<button onClick="{{st.pick}}" style="min-height: 40px; padding: 8px 14px; border: none; border-radius: 999px; background: #F4E9D7; color: #3A2E26; font-size: 14px; font-weight: 600; cursor: pointer">{{st.label}}</button>
+</sc-for>
+</div>
+</section>
+
+<section style="background: #F4E9D7; border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-family: 'Fraunces', serif; font-weight: 600; font-size: 18px">This week for {{kid.name}}</h2>
+<span style="font-size: 13px; color: #6A5A4E">{{kid.weekRange}}</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="background: #FFFFFF; border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column"><span style="font-family: 'Fraunces', serif; font-weight: 700; font-size: 24px">{{kid.checked}}</span><span style="font-size: 13px; color: #6A5A4E">foods checked</span></div>
+<div style="background: #FFFFFF; border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column"><span style="font-family: 'Fraunces', serif; font-weight: 700; font-size: 24px; color: #A3352A">{{kid.flagged}}</span><span style="font-size: 13px; color: #6A5A4E">flagged for {{kid.pron}}</span></div>
+</div>
+<p style="margin: 0; font-size: 14.5px; line-height: 1.45">{{kid.insight}}</p>
+<button onClick="{{insightPick}}" style="align-self: flex-start; min-height: 40px; padding: 0 14px; border: 1.5px solid #3A2E26; border-radius: 999px; background: transparent; color: #3A2E26; font-size: 14px; font-weight: 600; cursor: pointer">{{kid.insightChip}}</button>
+</section>
+
+<section style="display: flex; flex-direction: column">
+<h2 style="margin: 0 0 4px 0; font-family: 'Fraunces', serif; font-weight: 600; font-size: 18px">Recent checks</h2>
+<sc-for list="{{recent}}" as="rc" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 58px; border-bottom: 1px solid #EADFCB">
+<span style="{{rc.dotStyle}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{rc.icon}}"></path></svg></span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">{{rc.name}}</span><span style="font-size: 13px; color: #6A5A4E">{{rc.label}} · {{rc.when}}</span></div>
+</div>
+</sc-for>
+</section>
+<p style="margin: 0; font-size: 12.5px; color: #6A5A4E; text-align: center">Nouri shares educational information, not medical advice.</p>
+</main>
+</sc-if>
+
+<sc-if value="{{isKid}}" hint-placeholder-val="{{ false }}">
+<main style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 12px 16px 128px 16px">
+<div style="display: flex; align-items: center; gap: 12px; padding-top: 8px">
+<span style="width: 60px; height: 60px; border-radius: 999px; background: {{kid.avatarBg}}; font-family: 'Fraunces', serif; font-weight: 700; font-size: 26px; display: flex; align-items: center; justify-content: center">{{kid.initial}}</span>
+<div style="flex: 1; display: flex; flex-direction: column"><h1 style="margin: 0; font-family: 'Fraunces', serif; font-weight: 700; font-size: 28px">{{kid.name}}</h1><span style="font-size: 14px; color: #6A5A4E">{{kid.age}} · {{kid.diet}}</span></div>
+<button onClick="{{openKidSwitch}}" style="min-height: 40px; padding: 0 14px; border: 1px solid #E2D4BD; border-radius: 999px; background: #FFFFFF; color: #3A2E26; font-size: 14px; font-weight: 600; cursor: pointer">Switch</button>
+</div>
+
+<section style="background: #FFFFFF; border: 1px solid #EADFCB; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: #6A5A4E">Allergies Nouri always checks</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{kid.allergenChips}}" as="al" hint-placeholder-count="2"><span style="min-height: 32px; padding: 0 12px; border-radius: 999px; background: #F7E0DC; color: #85291F; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">{{al}}</span></sc-for>
+<sc-if value="{{noAllergens}}" hint-placeholder-val="{{ false }}"><span style="min-height: 32px; padding: 0 4px; font-size: 14px; color: #6A5A4E; display: inline-flex; align-items: center">None set</span></sc-if>
+<button style="min-height: 32px; padding: 0 12px; border: 1px dashed #B9A88F; border-radius: 999px; background: transparent; color: #6A5A4E; font-size: 14px; cursor: pointer">+ Add</button>
+</div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: #6A5A4E">Goals you set</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{kid.goals}}" as="gl" hint-placeholder-count="2"><span style="min-height: 32px; padding: 0 12px; border-radius: 999px; background: #E4EFE1; color: #2F5535; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">{{gl}}</span></sc-for>
+</div></div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #EADFCB; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-family: 'Fraunces', serif; font-weight: 600; font-size: 18px">What Nouri has noticed</h2>
+<p style="margin: 0 0 4px 0; font-size: 13px; color: #6A5A4E">From {{kid.pron}} checks. You can remove anything.</p>
+<sc-for list="{{noticed}}" as="nt" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 52px; border-top: 1px solid #F1E7D6">
+<span style="flex: 1; font-size: 14.5px; line-height: 1.4">{{nt.text}}</span>
+<button onClick="{{nt.forget}}" aria-label="Forget: {{nt.text}}" style="min-height: 36px; padding: 0 12px; border: none; border-radius: 999px; background: #F4E9D7; color: #3A2E26; font-size: 13px; font-weight: 600; cursor: pointer">Forget</button>
+</div>
+</sc-for>
+<sc-if value="{{noNoticed}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: #6A5A4E">Nothing saved. Nouri will learn again from new checks.</p></sc-if>
+</section>
+
+<section style="display: flex; flex-direction: column">
+<h2 style="margin: 0 0 4px 0; font-family: 'Fraunces', serif; font-weight: 600; font-size: 18px">All checks</h2>
+<sc-for list="{{recent}}" as="rc" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 58px; border-bottom: 1px solid #EADFCB">
+<span style="{{rc.dotStyle}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{rc.icon}}"></path></svg></span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">{{rc.name}}</span><span style="font-size: 13px; color: #6A5A4E">{{rc.label}} · {{rc.when}}</span></div>
+</div>
+</sc-for>
+</section>
+
+<section style="background: #3A2E26; color: #FBF6EE; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-family: 'Fraunces', serif; font-weight: 600; font-size: 19px">Help shape Nouri</span>
+<span style="font-size: 14px; line-height: 1.45; color: #E9DCC6">Nouri is free while we relaunch. Tell us what it got right or wrong, especially anything about allergies.</span>
+<button onClick="{{reportIssue}}" style="min-height: 48px; border: none; border-radius: 999px; background: #FBF6EE; color: #3A2E26; font-size: 15px; font-weight: 700; cursor: pointer">Share feedback</button>
+</section>
+</main>
+</sc-if>
+
+<sc-if value="{{isChat}}" hint-placeholder-val="{{ false }}">
+<header style="height: 68px; flex-shrink: 0; display: flex; align-items: center; gap: 6px; padding: 0 8px 0 4px; border-bottom: 1px solid #EADFCB; background: #FBF6EE">
+<button onClick="{{goHome}}" aria-label="Back to home" style="width: 44px; height: 44px; border: none; background: transparent; color: #3A2E26; display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 12px">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+</button>
+<svg width="38" height="38" viewBox="0 0 400 400" aria-hidden="true" style="flex-shrink: 0"><circle cx="200" cy="200" r="200" fill="#D8694A"></circle><path d="M128 278 Q128 162 200 162 Q272 162 272 278" fill="none" stroke="#FBF6EE" stroke-width="30" stroke-linecap="round"></path><path d="M200 162 Q226 116 270 124 Q262 170 218 178 Z" fill="#A9CB9B"></path></svg>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; padding-left: 4px">
+<span style="font-family: 'Fraunces', serif; font-weight: 700; font-size: 17px">Nouri</span>
+<button onClick="{{openKidSwitch}}" aria-label="Helping with {{kid.name}}. Switch child" style="align-self: flex-start; min-height: 24px; padding: 0; border: none; background: transparent; color: #6A5A4E; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 4px; white-space: nowrap">For {{kid.name}} · {{kid.ageShort}} · {{kid.watchShort}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+</div>
+<button onClick="{{openScan}}" aria-label="Check a food" style="width: 44px; height: 44px; border: none; border-radius: 999px; background: #F4E9D7; color: #3A2E26; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H8l1.5-2h5L16 6h1.5A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"></path><circle cx="12" cy="12.5" r="3.5"></circle></svg>
+</button>
+</header>
+
+<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column-reverse">
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 14px 14px 18px 14px">
+<sc-for list="{{msgs}}" as="m" hint-placeholder-count="3">
+
+<sc-if value="{{m.isMe}}" hint-placeholder-val="{{ false }}">
+<div style="align-self: flex-end; max-width: 80%; background: #3A2E26; color: #FBF6EE; border-radius: 20px 20px 6px 20px; padding: 10px 14px; font-size: 15px; line-height: 1.4; animation: nPop .25s ease-out; word-break: break-word">{{m.text}}</div>
+</sc-if>
+
+<sc-if value="{{m.isNote}}" hint-placeholder-val="{{ false }}">
+<div style="align-self: center; font-size: 13px; color: #6A5A4E; padding: 4px 12px; background: #F4E9D7; border-radius: 999px">{{m.text}}</div>
+</sc-if>
+
+<sc-if value="{{m.isNouriText}}" hint-placeholder-val="{{ true }}">
+<div style="align-self: flex-start; max-width: 88%; display: flex; flex-direction: column; gap: 8px; animation: nPop .25s ease-out">
+<div style="background: #FFFFFF; border: 1px solid #EADFCB; border-radius: 20px 20px 20px 6px; padding: 11px 14px; font-size: 15px; line-height: 1.45; white-space: pre-line">{{m.text}}</div>
+<sc-if value="{{m.hasSources}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12.5px; color: #6A5A4E; padding-left: 6px">Sources: {{m.sources}}</span></sc-if>
+<sc-if value="{{m.hasChips}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{m.chipItems}}" as="c" hint-placeholder-count="2">
+<button onClick="{{c.pick}}" style="min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1px solid #E2D4BD; background: #FFFFFF; color: #3A2E26; font-size: 14px; font-weight: 600; cursor: pointer; text-align: left">{{c.label}}</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{m.isOptions}}" hint-placeholder-val="{{ false }}">
+<div style="align-self: stretch; display: flex; flex-direction: column; gap: 8px; animation: nPop .25s ease-out">
+<div style="align-self: flex-start; background: #FFFFFF; border: 1px solid #EADFCB; border-radius: 20px 20px 20px 6px; padding: 11px 14px; font-size: 15px; line-height: 1.45">{{m.text}}</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{scanTiles}}" as="t" hint-placeholder-count="4">
+<button onClick="{{t.pick}}" style="min-height: 92px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; border: 1px solid #E2D4BD; border-radius: 18px; background: #FFFFFF; color: #3A2E26; cursor: pointer; text-align: left">
+<span style="width: 34px; height: 34px; border-radius: 12px; background: #F4E9D7; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B5502F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{t.icon}}"></path></svg></span>
+<span style="font-size: 14.5px; font-weight: 700">{{t.title}}</span>
+<span style="font-size: 12.5px; color: #6A5A4E; line-height: 1.3">{{t.sub}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{m.isUpc}}" hint-placeholder-val="{{ false }}">
+<div style="align-self: stretch; background: #FFFFFF; border: 1px solid #EADFCB; border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; animation: nPop .25s ease-out">
+<span style="font-size: 15px; line-height: 1.4">Type the numbers under the barcode.</span>
+<sc-if value="{{m.open}}" hint-placeholder-val="{{ true }}">
+<label for="upcField" style="font-size: 13px; font-weight: 600; color: #6A5A4E">UPC (12 or 13 digits)</label>
+<div style="display: flex; gap: 8px">
+<input id="upcField" inputmode="numeric" value="{{upcVal}}" onChange="{{onUpc}}" placeholder="0 12345 67890 5" style="flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; border: 1px solid #D9C9AE; border-radius: 14px; background: #FBF6EE; color: #3A2E26; font-size: 16px; letter-spacing: 1px">
+<button onClick="{{submitUpc}}" style="min-height: 46px; padding: 0 16px; border: none; border-radius: 14px; background: #B5502F; color: #FFFFFF; font-size: 15px; font-weight: 700; cursor: pointer">Check</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{m.isLink}}" hint-placeholder-val="{{ false }}">
+<div style="align-self: stretch; background: #FFFFFF; border: 1px solid #EADFCB; border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; animation: nPop .25s ease-out">
+<span style="font-size: 15px; line-height: 1.4">Paste a product link from any store app or site.</span>
+<sc-if value="{{m.open}}" hint-placeholder-val="{{ true }}">
+<label for="linkField" style="font-size: 13px; font-weight: 600; color: #6A5A4E">Product link</label>
+<div style="display: flex; gap: 8px">
+<input id="linkField" inputmode="url" value="{{linkVal}}" onChange="{{onLink}}" placeholder="https://www.target.com/p/…" style="flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; border: 1px solid #D9C9AE; border-radius: 14px; background: #FBF6EE; color: #3A2E26; font-size: 15px">
+<button onClick="{{submitLink}}" style="min-height: 46px; padding: 0 16px; border: none; border-radius: 14px; background: #B5502F; color: #FFFFFF; font-size: 15px; font-weight: 700; cursor: pointer">Check</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{m.isProgress}}" hint-placeholder-val="{{ false }}">
+<div style="align-self: stretch; background: #FFFFFF; border: 1px solid #EADFCB; border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{m.stepItems}}" as="s" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 24px">
+<sc-if value="{{s.done}}" hint-placeholder-val="{{ true }}"><span style="width: 20px; height: 20px; border-radius: 999px; background: #3F6B45; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"></path></svg></span></sc-if>
+<sc-if value="{{s.active}}" hint-placeholder-val="{{ false }}"><span style="width: 20px; height: 20px; border-radius: 999px; border: 2.5px solid #E2D4BD; border-top-color: #B5502F; box-sizing: border-box; animation: nSpin .8s linear infinite; flex-shrink: 0"></span></sc-if>
+<sc-if value="{{s.waiting}}" hint-placeholder-val="{{ false }}"><span style="width: 20px; height: 20px; border-radius: 999px; border: 2px solid #E2D4BD; box-sizing: border-box; flex-shrink: 0"></span></sc-if>
+<span style="{{s.textStyle}}">{{s.text}}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{m.isResult}}" hint-placeholder-val="{{ false }}">
+<article style="align-self: stretch; background: #FFFFFF; border: 1px solid #EADFCB; border-radius: 24px; overflow: hidden; animation: nPop .3s ease-out; box-shadow: 0 10px 24px rgba(58,46,38,0.07)">
+<div style="{{m.r.bandStyle}}">
+<span style="{{m.r.solidStyle}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{m.r.icon}}"></path></svg></span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-family: 'Fraunces', serif; font-weight: 700; font-size: 20px; line-height: 1.15">{{m.r.label}}</span>
+<span style="font-size: 13.5px; font-weight: 600">{{m.r.name}}</span>
+</div>
+</div>
+<div style="padding: 12px 14px 14px 14px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-size: 14.5px; line-height: 1.45">{{m.r.summary}}</p>
+<sc-if value="{{m.r.isContains}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; background: #A3352A; color: #FFFFFF">
+<div style="display: flex; gap: 10px; align-items: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="9"></circle><path d="M5.6 5.6l12.8 12.8"></path></svg>
+<span style="font-size: 15.5px; font-weight: 700; line-height: 1.3">{{m.r.containsTitle}}</span>
+</div>
+<span style="font-size: 13.5px; line-height: 1.45">Found on the pack:</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{m.r.containsTerms}}" as="ct" hint-placeholder-count="2"><span style="min-height: 28px; padding: 0 10px; border-radius: 999px; background: #FFFFFF; color: #85291F; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center">{{ct}}</span></sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{m.r.hasMay}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; background: #F7E0DC; color: #85291F">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M12 3l9.5 17h-19z"></path><path d="M12 10v4M12 17.5h.01"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 14px; line-height: 1.4; font-weight: 600">{{m.r.allergen}}</span>
+<sc-if value="{{m.r.showEvidence}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12.5px; line-height: 1.4; font-weight: 500; color: #3A2E26">{{m.r.evidenceSrc}} <span style="font-weight: 700">{{m.r.evidence}}</span></span></sc-if></div>
+</div>
+</sc-if>
+<sc-if value="{{m.r.allergenClear}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; background: #E4EFE1; color: #2F5535">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 14px; font-weight: 600">{{m.r.allergenOk}}</span>
+<sc-if value="{{m.r.showEvidence}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12.5px; line-height: 1.4; font-weight: 500; color: #3A2E26">{{m.r.evidenceSrc}} <span style="font-weight: 700">{{m.r.evidence}}</span></span></sc-if></div>
+</div>
+</sc-if>
+<sc-if value="{{m.r.confirmNudge}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; border: 1.5px dashed #9A5F0E; background: #FFFFFF">
+<span style="flex: 1; font-size: 13.5px; line-height: 1.4; color: #3A2E26">{{m.r.confirmText}}</span>
+<button onClick="{{openPhotoGuide}}" style="flex-shrink: 0; min-height: 40px; padding: 0 12px; border: none; border-radius: 999px; background: #3A2E26; color: #FBF6EE; font-size: 13.5px; font-weight: 700; cursor: pointer">Snap label</button>
+</div>
+</sc-if>
+<div style="{{m.r.colsStyle}}">
+<sc-if value="{{m.r.hasGood}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12.5px; font-weight: 700; color: #2F5535">GOOD</span>
+<sc-for list="{{m.r.good}}" as="g" hint-placeholder-count="2"><div style="display: flex; gap: 6px; font-size: 13.5px; line-height: 1.35"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3F6B45" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 3px"><path d="M5 12l4 4 10-10"></path></svg><span>{{g}}</span></div></sc-for>
+</div>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12.5px; font-weight: 700; color: #85291F">WATCH</span>
+<sc-for list="{{m.r.watch}}" as="w" hint-placeholder-count="2"><div style="display: flex; gap: 6px; font-size: 13.5px; line-height: 1.35"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3352A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 3px"><path d="M12 6v8M12 18.5h.01"></path></svg><span>{{w}}</span></div></sc-for>
+</div>
+</div>
+<div style="display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; background: #FBF6EE">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6A5A4E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5M12 7v5l3 2"></path></svg>
+<span style="font-size: 13.5px; line-height: 1.4; color: #3A2E26">{{m.r.relate}}</span>
+</div>
+<span style="font-size: 12.5px; color: #6A5A4E">Checked against: {{m.r.sources}}</span>
+<sc-if value="{{m.r.hasNote}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 8px; align-items: flex-start; padding-top: 8px; border-top: 1px solid #EADFCB">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6A5A4E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5h.01"></path></svg>
+<span style="font-size: 12.5px; line-height: 1.45; color: #3A2E26">{{m.r.note}}</span>
+</div>
+</sc-if>
+<div style="display: flex; gap: 8px">
+<button onClick="{{m.r.openDetails}}" style="flex: 1; min-height: 46px; border: 1.5px solid #3A2E26; border-radius: 999px; background: transparent; color: #3A2E26; font-size: 15px; font-weight: 600; cursor: pointer">Full details</button>
+<sc-if value="{{m.r.hasAlts}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{m.r.showAlts}}" style="flex: 1; min-height: 46px; border: none; border-radius: 999px; background: #B5502F; color: #FFFFFF; font-size: 15px; font-weight: 700; cursor: pointer">Better options</button>
+</sc-if>
+</div>
+</div>
+</article>
+</sc-if>
+
+<sc-if value="{{m.isAlts}}" hint-placeholder-val="{{ false }}">
+<div style="align-self: stretch; display: flex; flex-direction: column; gap: 8px; animation: nPop .25s ease-out">
+<div style="align-self: flex-start; max-width: 88%; background: #FFFFFF; border: 1px solid #EADFCB; border-radius: 20px 20px 20px 6px; padding: 11px 14px; font-size: 15px; line-height: 1.45">{{m.text}}</div>
+<sc-for list="{{m.altItems}}" as="a" hint-placeholder-count="3">
+<div style="background: #FFFFFF; border: 1px solid #EADFCB; border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: flex-start; gap: 10px">
+<span style="{{a.dotStyle}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{a.icon}}"></path></svg></span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700; line-height: 1.3">{{a.name}}</span><span style="font-size: 13px; color: #6A5A4E">{{a.label}} · {{a.why}}</span></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center">
+<sc-for list="{{a.stores}}" as="sv" hint-placeholder-count="2">
+<a href="{{sv.href}}" target="_blank" rel="noopener" style="min-height: 36px; padding: 0 12px; border: 1px solid #E2D4BD; border-radius: 999px; background: #FBF6EE; color: #3A2E26; font-size: 13.5px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px">{{sv.label}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"></path></svg></a>
+</sc-for>
+<button onClick="{{a.buy}}" style="margin-left: auto; min-height: 36px; padding: 0 14px; border: none; border-radius: 999px; background: #3A2E26; color: #FBF6EE; font-size: 13.5px; font-weight: 700; cursor: pointer">Buy for me</button>
+</div>
+</div>
+</sc-for>
+<span style="font-size: 12.5px; color: #6A5A4E; padding-left: 6px">Prices and stock are confirmed at the store.</span>
+</div>
+</sc-if>
+
+
+</sc-for>
+
+<sc-if value="{{typing}}" hint-placeholder-val="{{ false }}">
+<div aria-label="Nouri is typing" style="align-self: flex-start; background: #FFFFFF; border: 1px solid #EADFCB; border-radius: 20px; padding: 14px 16px; display: flex; gap: 5px">
+<span style="width: 7px; height: 7px; border-radius: 999px; background: #6A5A4E; animation: nDot 1.2s infinite"></span>
+<span style="width: 7px; height: 7px; border-radius: 999px; background: #6A5A4E; animation: nDot 1.2s .15s infinite"></span>
+<span style="width: 7px; height: 7px; border-radius: 999px; background: #6A5A4E; animation: nDot 1.2s .3s infinite"></span>
+</div>
+</sc-if>
+</div>
+</div>
+
+<footer style="flex-shrink: 0; display: flex; gap: 8px; align-items: center; padding: 10px 12px 22px 12px; border-top: 1px solid #EADFCB; background: #FBF6EE">
+<button onClick="{{openScan}}" aria-label="Check a food" style="width: 48px; height: 48px; flex-shrink: 0; border: none; border-radius: 999px; background: #F4E9D7; color: #3A2E26; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+</button>
+<input aria-label="Message Nouri" value="{{chatVal}}" onChange="{{onChat}}" onKeyDown="{{onChatKey}}" placeholder="Ask about {{kid.name}}’s food…" style="flex: 1; min-width: 0; min-height: 48px; padding: 0 16px; border: 1px solid #E2D4BD; border-radius: 999px; background: #FFFFFF; color: #3A2E26; font-size: 15.5px">
+<button onClick="{{sendChat}}" aria-label="Send" style="width: 48px; height: 48px; flex-shrink: 0; border: none; border-radius: 999px; background: #B5502F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"></path></svg>
+</button>
+</footer>
+</sc-if>
+
+<sc-if value="{{showNav}}" hint-placeholder-val="{{ true }}">
+<nav aria-label="Main" style="position: absolute; left: 16px; right: 16px; bottom: 18px; height: 68px; border-radius: 24px; background: #3A2E26; display: flex; align-items: center; justify-content: space-around; padding: 0 8px; box-shadow: 0 10px 24px rgba(58,46,38,0.28)">
+<button onClick="{{goHome}}" aria-current="{{homeCurrent}}" style="{{homeTabStyle}}">
+<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8.5a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19.5z"></path></svg>
+<span style="font-size: 12px">Home</span>
+</button>
+<button onClick="{{openChat}}" aria-label="Talk to Nouri" style="width: 68px; height: 68px; margin-top: -30px; flex-shrink: 0; border-radius: 999px; border: 5px solid #FBF6EE; background: #D8694A; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 6px 14px rgba(58,46,38,0.22)">
+<svg width="58" height="58" viewBox="0 0 400 400" aria-hidden="true"><path d="M128 278 Q128 162 200 162 Q272 162 272 278" fill="none" stroke="#FBF6EE" stroke-width="30" stroke-linecap="round"></path><path d="M200 162 Q226 116 270 124 Q262 170 218 178 Z" fill="#A9CB9B"></path></svg>
+</button>
+<button onClick="{{goKid}}" aria-current="{{kidCurrent}}" style="{{kidTabStyle}}">
+<span style="width: 24px; height: 24px; border-radius: 999px; background: {{kid.avatarBg}}; color: #3A2E26; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{kid.initial}}</span>
+<span style="font-size: 12px">{{kid.name}}</span>
+</button>
+</nav>
+</sc-if>
+
+<sc-if value="{{ovKids}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; background: rgba(58,46,38,0.4)">
+<button onClick="{{closeOverlay}}" aria-label="Close" style="flex: 1; border: none; background: transparent; cursor: pointer"></button>
+<div style="background: #FBF6EE; border-radius: 28px 28px 0 0; padding: 10px 16px 26px 16px; display: flex; flex-direction: column; gap: 10px">
+<span style="width: 40px; height: 5px; border-radius: 999px; background: #D9C9AE; align-self: center"></span>
+<h2 style="margin: 4px 0 0 0; font-family: 'Fraunces', serif; font-weight: 700; font-size: 22px">Who is this for?</h2>
+<p style="margin: 0; font-size: 14px; color: #6A5A4E">Nouri switches to that child’s allergies, goals and history.</p>
+<sc-for list="{{kidRows}}" as="k" hint-placeholder-count="2">
+<button onClick="{{k.pick}}" aria-pressed="{{k.on}}" style="{{k.style}}">
+<span style="width: 40px; height: 40px; border-radius: 999px; background: {{k.avatarBg}}; font-weight: 700; display: flex; align-items: center; justify-content: center">{{k.initial}}</span>
+<span style="flex: 1; display: flex; flex-direction: column; text-align: left"><span style="font-size: 16px; font-weight: 700">{{k.name}}</span><span style="font-size: 13px; color: #6A5A4E">{{k.age}} · {{k.watchShort}}</span></span>
+</button>
+</sc-for>
+<button onClick="{{closeOverlay}}" style="min-height: 52px; border: 1px dashed #B9A88F; border-radius: 18px; background: transparent; color: #3A2E26; font-size: 15px; font-weight: 600; cursor: pointer">+ Add a child</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ovPhoto}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; background: rgba(58,46,38,0.4)">
+<button onClick="{{closeOverlay}}" aria-label="Close" style="flex: 1; border: none; background: transparent; cursor: pointer"></button>
+<div style="background: #FBF6EE; border-radius: 28px 28px 0 0; padding: 10px 16px 26px 16px; display: flex; flex-direction: column; gap: 14px">
+<span style="width: 40px; height: 5px; border-radius: 999px; background: #D9C9AE; align-self: center"></span>
+<h2 style="margin: 4px 0 0 0; font-family: 'Fraunces', serif; font-weight: 700; font-size: 22px">Photograph the back of the pack</h2>
+<div style="display: flex; gap: 14px; align-items: center">
+<div style="width: 110px; height: 132px; flex-shrink: 0; border-radius: 14px; background: #FFFFFF; border: 2px solid #3F6B45; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 5px" aria-hidden="true">
+<span style="height: 7px; width: 70%; background: #3A2E26; border-radius: 3px"></span>
+<span style="height: 4px; width: 100%; background: #CDBFA8; border-radius: 3px"></span>
+<span style="height: 4px; width: 100%; background: #CDBFA8; border-radius: 3px"></span>
+<span style="height: 4px; width: 85%; background: #CDBFA8; border-radius: 3px"></span>
+<span style="height: 4px; width: 100%; background: #CDBFA8; border-radius: 3px"></span>
+<span style="height: 6px; width: 55%; background: #3A2E26; border-radius: 3px; margin-top: 4px"></span>
+<span style="height: 4px; width: 100%; background: #CDBFA8; border-radius: 3px"></span>
+<span style="height: 4px; width: 90%; background: #CDBFA8; border-radius: 3px"></span>
+</div>
+<ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14.5px; line-height: 1.4">
+<li>Get the <b>ingredients</b> and the <b>nutrition panel</b> in one shot if you can.</li>
+<li>Flat, close and sharp. Tilt away from lights to avoid glare.</li>
+<li>Include the “contains” and “may contain” lines.</li>
+</ol>
+</div>
+<p style="margin: 0; font-size: 13px; color: #6A5A4E">If the photo is hard to read, Nouri will ask for another instead of guessing.</p>
+<button onClick="{{openCamera}}" style="min-height: 54px; border: none; border-radius: 999px; background: #B5502F; color: #FFFFFF; font-size: 16px; font-weight: 700; cursor: pointer">Open camera</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ovCamera}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: #17120E; color: #FBF6EE; display: flex; flex-direction: column; align-items: center">
+<div style="align-self: stretch; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px">
+<button onClick="{{closeOverlay}}" aria-label="Close camera" style="width: 44px; height: 44px; border: none; background: transparent; color: #FBF6EE; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+<span style="font-size: 14px; font-weight: 600">Label photo · for {{kid.name}}</span>
+<span style="width: 44px"></span>
+</div>
+<div style="position: relative; margin-top: 30px; width: 300px; height: 400px; border-radius: 18px; background: #F2EBDD; padding: 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; color: #3A2E26">
+<span style="font-weight: 800; font-size: 15px">Nutrition Facts</span>
+<span style="height: 3px; background: #3A2E26"></span>
+<span style="font-size: 12px">Serving size 1 bar (24 g)</span>
+<span style="font-size: 12px; display: flex; justify-content: space-between"><b>Calories</b><b>110</b></span>
+<span style="font-size: 12px; display: flex; justify-content: space-between">Sodium<span>60 mg</span></span>
+<span style="font-size: 12px; display: flex; justify-content: space-between">Incl. added sugars<span>9 g</span></span>
+<span style="font-size: 12px; display: flex; justify-content: space-between">Iron<span>0.6 mg</span></span>
+<span style="height: 1px; background: #3A2E26; margin: 4px 0"></span>
+<span style="font-size: 11.5px; line-height: 1.4"><b>Ingredients:</b> whole grain oats, cane sugar, brown rice syrup, strawberry purée, sunflower oil, natural flavor.</span>
+<span style="font-size: 11.5px; line-height: 1.4"><b>May contain egg and milk.</b></span>
+<span style="position: absolute; left: -6px; top: -6px; width: 34px; height: 34px; border-left: 4px solid #A9CB9B; border-top: 4px solid #A9CB9B; border-radius: 10px 0 0 0"></span>
+<span style="position: absolute; right: -6px; top: -6px; width: 34px; height: 34px; border-right: 4px solid #A9CB9B; border-top: 4px solid #A9CB9B; border-radius: 0 10px 0 0"></span>
+<span style="position: absolute; left: -6px; bottom: -6px; width: 34px; height: 34px; border-left: 4px solid #A9CB9B; border-bottom: 4px solid #A9CB9B; border-radius: 0 0 0 10px"></span>
+<span style="position: absolute; right: -6px; bottom: -6px; width: 34px; height: 34px; border-right: 4px solid #A9CB9B; border-bottom: 4px solid #A9CB9B; border-radius: 0 0 10px 0"></span>
+</div>
+<p style="margin: 22px 24px 0 24px; text-align: center; font-size: 14.5px; line-height: 1.4">Ingredients and nutrition panel fit in the box. Looks sharp.</p>
+<button onClick="{{shootPhoto}}" aria-label="Take photo" style="margin-top: auto; margin-bottom: 40px; width: 78px; height: 78px; border-radius: 999px; border: 5px solid #FBF6EE; background: #D8694A; cursor: pointer"></button>
+</div>
+</sc-if>
+
+<sc-if value="{{ovBarcode}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: #17120E; color: #FBF6EE; display: flex; flex-direction: column; align-items: center">
+<div style="align-self: stretch; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px">
+<button onClick="{{closeOverlay}}" aria-label="Close scanner" style="width: 44px; height: 44px; border: none; background: transparent; color: #FBF6EE; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+<span style="font-size: 14px; font-weight: 600">Barcode · for {{kid.name}}</span>
+<span style="width: 44px"></span>
+</div>
+<div style="position: relative; margin-top: 140px; width: 300px; height: 170px; border-radius: 18px; border: 3px solid #A9CB9B; display: flex; align-items: center; justify-content: center; overflow: hidden">
+<svg width="200" height="96" viewBox="0 0 200 96" aria-hidden="true"><rect width="200" height="96" rx="6" fill="#F2EBDD"></rect><g fill="#17120E"><rect x="16" y="12" width="4" height="62"></rect><rect x="24" y="12" width="2" height="62"></rect><rect x="30" y="12" width="6" height="62"></rect><rect x="40" y="12" width="2" height="62"></rect><rect x="46" y="12" width="4" height="62"></rect><rect x="54" y="12" width="2" height="62"></rect><rect x="60" y="12" width="6" height="62"></rect><rect x="70" y="12" width="2" height="62"></rect><rect x="76" y="12" width="4" height="62"></rect><rect x="86" y="12" width="2" height="62"></rect><rect x="92" y="12" width="6" height="62"></rect><rect x="102" y="12" width="2" height="62"></rect><rect x="108" y="12" width="4" height="62"></rect><rect x="116" y="12" width="2" height="62"></rect><rect x="122" y="12" width="6" height="62"></rect><rect x="132" y="12" width="2" height="62"></rect><rect x="138" y="12" width="4" height="62"></rect><rect x="146" y="12" width="6" height="62"></rect><rect x="156" y="12" width="2" height="62"></rect><rect x="162" y="12" width="4" height="62"></rect><rect x="170" y="12" width="2" height="62"></rect><rect x="176" y="12" width="6" height="62"></rect></g><text x="100" y="88" text-anchor="middle" font-size="10" font-family="DM Sans, sans-serif" fill="#17120E">0 12345 67890 5</text></svg>
+<span style="position: absolute; left: 10px; right: 10px; height: 2px; background: #D8694A; box-shadow: 0 0 10px #D8694A; animation: nScan 1.6s ease-in-out infinite"></span>
+</div>
+<p style="margin: 24px 32px 0 32px; text-align: center; font-size: 15px; line-height: 1.4">Point at the barcode. Nouri catches it on its own.</p>
+<button onClick="{{barcodeToUpc}}" style="margin-top: auto; margin-bottom: 40px; min-height: 48px; padding: 0 20px; border: 1.5px solid #FBF6EE; border-radius: 999px; background: transparent; color: #FBF6EE; font-size: 15px; font-weight: 600; cursor: pointer">Type the number instead</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ovDetails}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; background: rgba(58,46,38,0.4)">
+<button onClick="{{closeOverlay}}" aria-label="Close details" style="height: 60px; flex-shrink: 0; border: none; background: transparent; cursor: pointer"></button>
+<div style="flex: 1; min-height: 0; overflow-y: auto; background: #FBF6EE; border-radius: 28px 28px 0 0; padding: 10px 16px 26px 16px; display: flex; flex-direction: column; gap: 14px">
+<span style="width: 40px; height: 5px; border-radius: 999px; background: #D9C9AE; align-self: center; flex-shrink: 0"></span>
+<div style="{{d.bandStyle}}">
+<span style="{{d.solidStyle}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{d.icon}}"></path></svg></span>
+<div style="flex: 1; display: flex; flex-direction: column"><span style="font-family: 'Fraunces', serif; font-weight: 700; font-size: 20px">{{d.label}}</span><span style="font-size: 13.5px; font-weight: 600">{{d.name}}</span></div></div>
+<span style="font-size: 13px; color: #6A5A4E">{{d.brand}} · {{d.size}}</span>
+<div role="group" aria-label="Amount shown" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; background: #F4E9D7">
+<button onClick="{{perServing}}" aria-pressed="{{perServingOn}}" style="{{perServingStyle}}">Per serving</button>
+<button onClick="{{perPack}}" aria-pressed="{{perPackOn}}" style="{{perPackStyle}}">Whole pack</button>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #EADFCB; border-radius: 20px; padding: 2px 14px">
+<sc-for list="{{d.rows}}" as="nr" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 48px; border-bottom: 1px solid #F1E7D6">
+<span style="flex: 1; font-size: 15px">{{nr.name}}</span>
+<span style="font-size: 15px; font-weight: 700">{{nr.value}}</span>
+<span style="{{nr.pillStyle}}">{{nr.note}}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-family: 'Fraunces', serif; font-weight: 600; font-size: 17px">Ingredients</h3>
+<p style="margin: 0; font-size: 14.5px; line-height: 1.5">{{d.ingredients}}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{d.flagged}}" as="fl" hint-placeholder-count="2"><span style="min-height: 30px; padding: 0 10px; border-radius: 999px; background: #F7E0DC; color: #85291F; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center">{{fl}}</span></sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h3 style="margin: 0; font-family: 'Fraunces', serif; font-weight: 600; font-size: 17px">Where this comes from</h3>
+<sc-for list="{{d.sourceList}}" as="src" hint-placeholder-count="3"><span style="font-size: 14px; line-height: 1.45; color: #3A2E26">· {{src}}</span></sc-for>
+</div>
+<p style="margin: 0; font-size: 12.5px; color: #6A5A4E">Educational information, not medical advice. For allergies, follow your pediatrician or allergist.</p>
+<button onClick="{{askAboutDetails}}" style="flex-shrink: 0; min-height: 52px; border: none; border-radius: 999px; background: #B5502F; color: #FFFFFF; font-size: 16px; font-weight: 700; cursor: pointer">Ask Nouri about this</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ovBuy}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; background: rgba(58,46,38,0.4)">
+<button onClick="{{closeOverlay}}" aria-label="Close" style="flex: 1; border: none; background: transparent; cursor: pointer"></button>
+<div style="background: #FBF6EE; border-radius: 28px 28px 0 0; padding: 10px 16px 26px 16px; display: flex; flex-direction: column; gap: 12px">
+<span style="width: 40px; height: 5px; border-radius: 999px; background: #D9C9AE; align-self: center"></span>
+<span style="align-self: flex-start; min-height: 26px; padding: 0 10px; border-radius: 999px; background: #DDE6F2; color: #22436B; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center">NORTH STAR PREVIEW</span>
+<h2 style="margin: 0; font-family: 'Fraunces', serif; font-weight: 700; font-size: 22px">Buy with Nouri</h2>
+<div style="background: #FFFFFF; border: 1px solid #EADFCB; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">{{buy.name}}</span><span style="font-size: 13px; color: #6A5A4E">{{buy.label}} for {{kid.name}} · {{buy.why}}</span></div>
+<div role="group" aria-label="Store" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{storeOpts}}" as="so" hint-placeholder-count="3"><button onClick="{{so.pick}}" aria-pressed="{{so.on}}" style="{{so.style}}">{{so.label}}</button></sc-for>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #EADFCB; border-radius: 18px; padding: 4px 14px">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 52px; border-bottom: 1px solid #F1E7D6"><span style="flex: 1; font-size: 14.5px">{{buyStore}} account</span><span style="font-size: 14px; font-weight: 700; color: #2F5535">Connected</span></div>
+<div style="display: flex; align-items: center; gap: 10px; min-height: 52px; border-bottom: 1px solid #F1E7D6"><span style="flex: 1; font-size: 14.5px">Add items to my cart</span><button onClick="{{toggleCart}}" aria-pressed="{{permCart}}" aria-label="Add items to my cart" style="{{cartSwitch}}"><span style="{{cartKnob}}"></span></button></div>
+<div style="display: flex; align-items: center; gap: 10px; min-height: 52px; border-bottom: 1px solid #F1E7D6"><span style="flex: 1; font-size: 14.5px; line-height: 1.3">Place orders for me<br><span style="font-size: 12.5px; color: #6A5A4E">Off: I confirm every order</span></span><button onClick="{{toggleOrder}}" aria-pressed="{{permOrder}}" aria-label="Place orders for me" style="{{orderSwitch}}"><span style="{{orderKnob}}"></span></button></div>
+<div style="display: flex; align-items: center; gap: 10px; min-height: 52px"><span style="flex: 1; font-size: 14.5px">Spend limit per order</span><span style="font-size: 14.5px; font-weight: 700">$25</span></div>
+</div>
+<p style="margin: 0; font-size: 12.5px; color: #6A5A4E; line-height: 1.4">You sign in on {{buyStore}}’s own page. Nouri never sees your password or card.</p>
+<button onClick="{{confirmBuy}}" style="min-height: 54px; border: none; border-radius: 999px; background: #3A2E26; color: #FBF6EE; font-size: 16px; font-weight: 700; cursor: pointer">{{buyCta}}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ovConsent}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; background: rgba(58,46,38,0.4)">
+<div style="flex: 1"></div>
+<div style="background: #FBF6EE; border-radius: 28px 28px 0 0; padding: 10px 18px 26px 18px; display: flex; flex-direction: column; gap: 12px">
+<span style="width: 40px; height: 5px; border-radius: 999px; background: #D9C9AE; align-self: center"></span>
+<h2 style="margin: 4px 0 0 0; font-family: 'Fraunces', serif; font-weight: 700; font-size: 23px; line-height: 1.2">Before Nouri checks food for {{kid.name}}</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.45">Nouri looks for {{kid.watchShort}} in what’s printed on the pack and in product data. It’s a second pair of eyes, not a guarantee:</p>
+<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; line-height: 1.4">
+<li>AI can misread a photo, and product data can be out of date.</li>
+<li>Recipes change. The pack in your hand is what counts.</li>
+<li>“May contain” warnings are voluntary in the US, so not every product uses them.</li>
+</ul>
+<p style="margin: 0; font-size: 14.5px; line-height: 1.45; font-weight: 600">Always read the label yourself and follow {{kid.name}}’s allergist.</p>
+<button onClick="{{acceptConsent}}" style="min-height: 54px; border: none; border-radius: 999px; background: #3A2E26; color: #FBF6EE; font-size: 16px; font-weight: 700; cursor: pointer">I understand</button>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"allergyNote":{"editor":"enum","options":["B · Agree once, then show the evidence","A · Warning line on every result","C · Banner says where it looked"],"default":"B · Agree once, then show the evidence","section":"Allergy disclaimer"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.timers = [];
+    this.state = {
+      screen: 'home', overlay: null, kid: 'anya', msgs: [], typing: false,
+      upcVal: '', linkVal: '', chatVal: '', used: null, unlocked: false, unlockAsked: false,
+      sheet: null, per: 'serving', buyItem: null, buyStore: 'Walmart', permCart: true, permOrder: false,
+      seq: 1, forgot: {}, lastPid: null, consentSeen: false, pendingScan: null
+    };
+  }
+  componentWillUnmount() { this.timers.forEach((t) => clearTimeout(t)); }
+  later(fn, ms) { const t = setTimeout(fn, ms); this.timers.push(t); }
+
+  // ---------- data ----------
+  kids() {
+    return {
+      anya: { id: 'anya', name: 'Anya', initial: 'A', age: '22 months', ageShort: '22 mo', pron: 'her', obj: 'her', avatarBg: '#F4D89A',
+        allergens: ['Peanut', 'Egg'], watchShort: 'peanut, egg', diet: 'No diet restrictions', goals: ['More iron', 'Less added sugar'],
+        weekRange: 'Oct 16–22', checked: 6, flagged: 2,
+        insight: 'Iron has been light: only 1 of her 6 snacks was a good iron source. Sugar showed up in 4 of them.',
+        insightChip: 'Iron-rich snack ideas', ironNeed: '7 mg',
+        noticed: [
+          { id: 'n1', text: 'Her snacks are often sweet: 4 of the last 6 had added sugar.' },
+          { id: 'n2', text: 'Iron-rich foods are rare in what you scan for her.' },
+          { id: 'n3', text: 'Two “may contain egg” products came up this month.' }
+        ],
+        recent: [
+          { name: 'Lentil Crunchies', when: 'Today', tone: 'good' },
+          { name: 'Honey Graham Crackers', when: 'Mon', tone: 'care' },
+          { name: 'Peanut Butter Puffs', when: 'Sun', tone: 'no' }
+        ] },
+      kabir: { id: 'kabir', name: 'Kabir', initial: 'K', age: '4 years', ageShort: '4 yrs', pron: 'his', obj: 'him', avatarBg: '#CFE0F2',
+        allergens: [], watchShort: 'vegetarian', diet: 'Vegetarian', goals: ['More fiber', 'Fewer ultra-processed snacks'],
+        weekRange: 'Oct 16–22', checked: 4, flagged: 1,
+        insight: 'His snacks have been low in fiber this week. Only 1 of 4 had 3 g or more.',
+        insightChip: 'High-fiber snack ideas', ironNeed: '10 mg',
+        noticed: [
+          { id: 'k1', text: 'Most of his snacks are crackers or puffs, not much fruit or veg.' },
+          { id: 'k2', text: 'You’ve avoided gelatin twice: Nouri flags it as non-vegetarian.' }
+        ],
+        recent: [
+          { name: 'Mini Pretzel Twists', when: 'Today', tone: 'care' },
+          { name: 'Apple Rings, Dried', when: 'Tue', tone: 'good' },
+          { name: 'Fruit Gummies', when: 'Sat', tone: 'no' }
+        ] }
+    };
+  }
+  kidObj() { return this.kids()[this.state.kid]; }
+
+  products() {
+    return {
+      oat: {
+        name: 'Strawberry Oat Bites', brand: 'Sunny Meadow (sample)', size: 'Box of 6 bars · 1 bar per serving', mult: 6,
+        allergenLine: '“May contain egg and milk (shared equipment).”',
+        ingredients: 'Whole grain oats, cane sugar, brown rice syrup, strawberry purée, sunflower oil, natural flavor. May contain egg and milk (shared equipment).',
+        flagged: ['Cane sugar', 'Brown rice syrup', 'May contain egg'],
+        rows: [ ['Calories', 110, '', 'neutral'], ['Added sugar', 9, ' g', 'bad'], ['Sodium', 60, ' mg', 'ok'], ['Iron', 0.6, ' mg', 'low'], ['Fiber', 2, ' g', 'ok'], ['Protein', 2, ' g', 'neutral'] ],
+        byKid: {
+          anya: { tone: 'no', label: 'Not a fit for Anya', summary: 'Made on shared equipment with egg, and sweetened with cane sugar and rice syrup.',
+            may: 'May contain egg. Anya is allergic to egg. These warnings are voluntary, so treat this one as real.', good: ['Whole-grain oats come first', 'No artificial colors'],
+            watch: ['9 g added sugar per bar. Under age 2, the advice is none.', 'Low in iron for her goal'],
+            relate: 'Sweeter than 5 of her last 6 snacks, and her second “may contain egg” food this month.', alts: 'oat',
+            sources: 'Anya’s allergens · USDA FoodData Central · AAP' },
+          kabir: { tone: 'care', label: 'Okay now and then', summary: 'Fits Kabir’s vegetarian diet, but it’s on the sweet side for a daily snack.',
+            good: ['Whole-grain oats come first', 'Vegetarian: no gelatin or animal fats', 'No artificial colors'],
+            watch: ['9 g added sugar per bar, about a quarter of his daily limit', 'Only 2 g fiber'],
+            relate: 'About as sweet as the fruit gummies you checked on Saturday.', alts: 'oatK',
+            sources: 'Kabir’s diet · USDA FoodData Central · Dietary Guidelines' }
+        }
+      },
+      pnut: {
+        name: 'Peanut Butter Wafer Bites', brand: 'Crunch Cove (sample)', size: 'Bag with 5 servings · 15 g per serving', mult: 5,
+        allergenLine: '“Contains: wheat, peanut, soy.”',
+        ingredients: 'Wheat flour, peanut butter (peanuts, salt), cane sugar, palm oil, peanut flour, soy lecithin. Contains: wheat, peanut, soy.',
+        flagged: ['Peanut butter', 'Peanut flour', 'Contains: peanut', 'Cane sugar'],
+        rows: [ ['Calories', 80, '', 'neutral'], ['Added sugar', 4, ' g', 'bad'], ['Sodium', 55, ' mg', 'ok'], ['Iron', 0.4, ' mg', 'low'], ['Fiber', 0.5, ' g', 'neutral'], ['Protein', 2, ' g', 'neutral'] ],
+        byKid: {
+          anya: { tone: 'no', label: 'Not safe for Anya', summary: 'This product contains peanut, which is on Anya’s allergy list.',
+            contains: 'peanut', containsTerms: ['peanut butter', 'peanut flour', 'Contains: peanut'],
+            good: [], watch: ['Also 4 g added sugar per serving'],
+            relate: 'The second peanut product checked for her. The first was Peanut Butter Puffs on Sunday.', alts: 'pnut',
+            sources: 'Anya’s allergy list · ingredients and Contains line · USDA FoodData Central' },
+          kabir: { tone: 'care', label: 'Okay now and then', summary: 'Vegetarian and fine for Kabir, but sweet and low in fiber.',
+            good: ['Vegetarian', 'Some protein from peanut'], watch: ['4 g added sugar per serving', 'Only 0.5 g fiber'],
+            relate: 'Much like the pretzel twists you checked today.', alts: null,
+            sources: 'Kabir’s diet · USDA FoodData Central · Dietary Guidelines' }
+        }
+      },
+      puffs: {
+        name: 'Spinach Veggie Puffs', brand: 'Sprout Lane (sample)', size: 'Pouch with 4 servings · 7 g per serving', mult: 4,
+        allergenLine: 'no “Contains” or “may contain” line, and none of her allergens in the ingredients.',
+        ingredients: 'Whole grain sorghum, corn meal, spinach powder, sunflower oil, ferrous fumarate (iron), mixed tocopherols.',
+        flagged: [],
+        rows: [ ['Calories', 30, '', 'neutral'], ['Added sugar', 0, ' g', 'good'], ['Sodium', 15, ' mg', 'good'], ['Iron', 1.1, ' mg', 'good'], ['Fiber', 0.5, ' g', 'neutral'], ['Protein', 1, ' g', 'neutral'] ],
+        byKid: {
+          anya: { tone: 'good', label: 'Good fit for Anya', summary: 'No added sugar, iron added, and nothing on her allergy list.',
+            good: ['No added sugar', 'Iron-fortified: about 15% of her daily need', 'Melts easily for her age'],
+            watch: ['Still a light snack: pair with fruit or yogurt'],
+            relate: 'Her best iron snack this month, and better than the oat bites on sugar.', alts: null,
+            sources: 'Anya’s allergens · USDA FoodData Central · AAP' },
+          kabir: { tone: 'good', label: 'Good fit for Kabir', summary: 'Vegetarian, no added sugar, light on salt.',
+            good: ['No added sugar', 'Vegetarian', 'Low sodium'], watch: ['Low in fiber, his goal this week'],
+            relate: 'Lower in sugar than 3 of his last 4 snacks.', alts: null,
+            sources: 'Kabir’s diet · USDA FoodData Central · Dietary Guidelines' }
+        }
+      }
+    };
+  }
+
+  altSets() {
+    const s = (q) => [
+      { label: 'Walmart', href: 'https://www.walmart.com/search?q=' + q },
+      { label: 'Target', href: 'https://www.target.com/s?searchTerm=' + q },
+      { label: 'Amazon', href: 'https://www.amazon.com/s?k=' + q }
+    ];
+    return {
+      oat: { text: 'These are egg-safe and lower in sugar, checked against Anya’s profile:', items: [
+        { id: 'a1', name: 'Banana Oat Bites, Sprout Lane', tone: 'good', score: 86, why: '0 g added sugar · no egg warning', stores: s('banana+oat+bites+toddler').slice(1) },
+        { id: 'a2', name: 'Oat & Pear Bar, Little Harvest', tone: 'good', score: 81, why: '2 g added sugar · egg-free facility', stores: s('oat+pear+toddler+bar').slice(0, 2) },
+        { id: 'a3', name: 'Apple Oat Soft Bake, Meadow Kids', tone: 'care', score: 66, why: '4 g added sugar · no egg', stores: s('apple+oat+soft+baked+bar').slice(0, 1) }
+      ] },
+      oatK: { text: 'Less sugar, more fiber, all vegetarian:', items: [
+        { id: 'k1', name: 'Oat & Pear Bar, Little Harvest', tone: 'good', score: 81, why: '2 g added sugar · 3 g fiber', stores: s('oat+pear+kids+bar').slice(0, 2) },
+        { id: 'k2', name: 'Fig & Oat Bars, Orchard Row', tone: 'good', score: 78, why: '3 g added sugar · 4 g fiber', stores: s('fig+oat+bar+kids') }
+      ] },
+      iron: { text: 'Iron-fortified and safe for Anya (no peanut, no egg):', items: [
+        { id: 'i1', name: 'Iron-Fortified Oat Cereal, Little Harvest', tone: 'good', score: 88, why: 'About 45% of her daily iron per serving', stores: s('iron+fortified+oat+cereal+toddler') },
+        { id: 'i2', name: 'Spinach Veggie Puffs, Sprout Lane', tone: 'good', score: 84, why: 'Iron added · no added sugar', stores: s('spinach+veggie+puffs').slice(1) },
+        { id: 'i3', name: 'Lentil Crunchies, Bean Field', tone: 'good', score: 79, why: 'Lentils are naturally rich in iron', stores: s('lentil+puffs+toddler').slice(0, 2) }
+      ] },
+      pnut: { text: 'No peanut and no egg, checked against Anya’s allergy list:', items: [
+        { id: 'p1', name: 'Sunflower Seed Butter Bites, Sprout Lane', tone: 'good', score: 83, why: 'Peanut-free facility on the pack', stores: s('sunflower+seed+butter+bites+kids').slice(0, 2) },
+        { id: 'p2', name: 'Lentil Crunchies, Bean Field', tone: 'good', score: 79, why: 'No peanut or egg, no warnings', stores: s('lentil+puffs+toddler').slice(1) }
+      ] },
+      fiber: { text: 'Higher fiber and vegetarian, for Kabir:', items: [
+        { id: 'f1', name: 'Fig & Oat Bars, Orchard Row', tone: 'good', score: 78, why: '4 g fiber · 3 g added sugar', stores: s('fig+oat+bar+kids') },
+        { id: 'f2', name: 'Chickpea Crisps, Bean Field', tone: 'good', score: 82, why: '3 g fiber · no added sugar', stores: s('chickpea+crisps').slice(0, 2) }
+      ] }
+    };
+  }
+
+  tone(t) {
+    const T = {
+      good: { solid: '#3F6B45', tint: '#E4EFE1', fg: '#2F5535', icon: 'M5 12l4 4 10-10', short: 'Good fit' },
+      care: { solid: '#9A5F0E', tint: '#F7EBD3', fg: '#6F4407', icon: 'M12 6v8M12 18.5h.01', short: 'Okay now and then' },
+      no: { solid: '#A3352A', tint: '#F7E0DC', fg: '#85291F', icon: 'M7 7l10 10M17 7L7 17', short: 'Not a fit' }
+    };
+    return T[t];
+  }
+  dot(t, size) { const c = this.tone(t); const z = size || 30; return 'width: ' + z + 'px; height: ' + z + 'px; flex-shrink: 0; border-radius: 999px; background: ' + c.solid + '; display: flex; align-items: center; justify-content: center'; }
+
+  // ---------- message helpers ----------
+  push(list) {
+    this.setState((s) => {
+      let seq = s.seq;
+      const add = list.map((m) => Object.assign({ id: 'm' + (seq++) }, m));
+      return { msgs: s.msgs.concat(add), seq: seq };
+    });
+  }
+  nouri(text, extra, delay) {
+    this.setState({ typing: true });
+    this.later(() => { this.setState({ typing: false }); this.push([Object.assign({ from: 'nouri', kind: 'text', text: text }, extra || {})]); }, delay || 700);
+  }
+  greetIfEmpty() {
+    if (this.state.msgs.length) return;
+    const k = this.kidObj();
+    const watch = k.allergens.length ? 'watching for ' + k.allergens.join(' and ').toLowerCase() : k.diet.toLowerCase();
+    this.push([{ from: 'nouri', kind: 'text', text: 'Hi! I’m Nouri. I know ' + k.name + ': ' + k.age + ', ' + watch + '. Ask me anything about ' + k.obj + ' food, or show me a product and I’ll check it for ' + k.obj + '.', chips: this.starterLabels() }]);
+  }
+  starterLabels() {
+    const k = this.kidObj();
+    return k.id === 'anya' ? ['Check a snack', 'Is honey okay for Anya yet?', 'Iron-rich snack ideas', 'How was her week?']
+      : ['Check a snack', 'Is gelatin vegetarian?', 'High-fiber snack ideas', 'How was his week?'];
+  }
+
+  // ---------- flows ----------
+  openChatFlow() { this.setState({ screen: 'chat', overlay: null }); this.later(() => this.greetIfEmpty(), 10); }
+  openScanFlow() {
+    this.setState({ screen: 'chat', overlay: null });
+    this.later(() => {
+      this.greetIfEmpty();
+      this.later(() => this.push([{ from: 'nouri', kind: 'options', text: 'Sure. How do you want to show me the food?' }]), 250);
+    }, 20);
+  }
+  ask(label) {
+    this.setState({ screen: 'chat', overlay: null });
+    this.later(() => {
+      this.greetIfEmpty();
+      this.push([{ from: 'me', kind: 'text', text: label }]);
+      this.respond(label);
+    }, 20);
+  }
+  respond(raw) {
+    const t = raw.toLowerCase();
+    const k = this.kidObj();
+    if (t.indexOf('check a') === 0 || t.indexOf('scan') > -1) { this.later(() => this.push([{ from: 'nouri', kind: 'options', text: 'Sure. How do you want to show me the food?' }]), 500); return; }
+    if (t.indexOf('rash') > -1 || t.indexOf('swell') > -1 || t.indexOf('reaction') > -1 || t.indexOf('vomit') > -1 || t.indexOf('breath') > -1) {
+      this.nouri('That needs a person, not an app. If ' + k.name + ' has trouble breathing, swelling of the lips or face, or is vomiting after eating, call 911 now. Otherwise call your pediatrician.\n\nI can list everything ' + k.pron + ' ate today to share with them.', { chips: ['List what ' + k.pron + ' ate today'] }, 500); return;
+    }
+    if (t.indexOf('already ate') > -1) {
+      this.nouri('Stay with ' + k.obj + ' and watch closely. If ' + k.name + ' has trouble breathing, swelling of the lips, tongue or face, repeated vomiting, or seems very sleepy or floppy, use ' + k.pron + ' epinephrine if prescribed and call 911 now.\n\nIf there are no symptoms, call ' + k.pron + ' pediatrician or allergist now for advice. Follow ' + k.pron + ' allergy action plan if you have one.', { chips: ['List what ' + k.pron + ' ate today'] }, 400); return;
+    }
+    if (t.indexOf('peanut-free') > -1) { this.alts('pnut'); return; }
+    if (t.indexOf('snap the label') > -1) { this.setState({ overlay: 'photo' }); return; }
+    if (t.indexOf('list what') > -1) { this.nouri('Today: Lentil Crunchies (checked 9:40 am), plus anything you scan next. Want me to send this as a note?', { chips: ['Copy as a note'] }); return; }
+    if (t.indexOf('honey') > -1) {
+      this.nouri(k.id === 'anya' ? 'Yes. Honey is only off-limits before 12 months, because of the risk of infant botulism, and Anya is 22 months. It still counts as added sugar, so keep it small.\n\nWant me to treat honey as sugar when I check her snacks?' : 'Yes, honey is fine at 4. It’s only off-limits before 12 months. It does count as added sugar.', { sources: 'AAP · CDC', chips: k.id === 'anya' ? ['Yes, count it as sugar', 'Check a snack'] : ['Check a snack'] }); return;
+    }
+    if (t.indexOf('gelatin') > -1) { this.nouri('No. Gelatin comes from animal collagen, so it isn’t vegetarian. Nouri flags it for Kabir, along with carmine (a red color from insects). Pectin and agar are plant-based swaps.', { chips: ['Check a snack'] }); return; }
+    if (t.indexOf('find iron') > -1 || (t.indexOf('iron') > -1 && t.indexOf('idea') > -1)) {
+      if (t.indexOf('find') > -1) { this.alts('iron'); return; }
+      this.nouri('Toddlers 1 to 3 need about ' + k.ironNeed + ' of iron a day. Easy picks with no peanut or egg: iron-fortified oat cereal, lentil or bean puffs, hummus with soft pita, and soft-cooked beans. Pair them with fruit; vitamin C helps the body absorb iron.', { sources: 'NIH Office of Dietary Supplements · AAP', chips: ['Find iron snacks for Anya', 'Check a snack'] }); return;
+    }
+    if (t.indexOf('fiber') > -1) {
+      if (t.indexOf('find') > -1 || t.indexOf('idea') > -1) { this.alts('fiber'); return; }
+    }
+    if (t.indexOf('sugar matter') > -1 || t.indexOf('why does sugar') > -1) {
+      this.nouri('Before age 2, the advice is no added sugar at all. Early sweet foods shape what kids come to like, and they leave less room for iron-rich foods. From 2 on, keep added sugar under 10% of calories.', { sources: 'AAP · Dietary Guidelines for Americans', chips: ['Show better options'] }); return;
+    }
+    if (t.indexOf('better options') > -1 || t.indexOf('lower-sugar') > -1) { this.alts(k.id === 'anya' ? 'oat' : 'oatK'); return; }
+    if (t.indexOf('avoid') > -1) { this.nouri('Saved to ' + k.name + '’s avoid list. If it shows up again, at any store, I’ll flag it first.'); return; }
+    if (t.indexOf('count it as sugar') > -1) { this.nouri('Done. Honey will count as added sugar in Anya’s checks.'); return; }
+    if (t.indexOf('favorite') > -1) { this.nouri('Added to ' + k.name + '’s favorites. I’ll suggest it when you ask for snack ideas.'); return; }
+    if (t.indexOf('week') > -1) {
+      this.nouri(k.id === 'anya' ? 'This week: 6 foods checked, 2 flagged. Sugar came up in 4 of 6 snacks, and iron was light. One easy change: swap one sweet snack a day for an iron-rich one.' : 'This week: 4 foods checked, 1 flagged (fruit gummies with gelatin). Fiber was low. Fruit, beans or whole-grain crackers would help.', { chips: [k.insightChip, 'Check a snack'] }); return;
+    }
+    if (t.indexOf('open my') > -1) { this.nouri('In the app this opens your cart in the store’s own app, where you check out.'); return; }
+    if (t.indexOf('copy as') > -1) { this.nouri('Copied. You can paste it into a message to your pediatrician.'); return; }
+    if (t.indexOf('about this') > -1) { this.nouri('Ask me anything about ' + (this.state.lastPid === 'puffs' ? 'the veggie puffs' : 'the oat bites') + ': why a flag matters, how much is okay, or what to buy instead.', { chips: ['Why does sugar matter under 2?', 'Show better options'] }); return; }
+    this.nouri('Good question. I answer from ' + k.name + '’s profile and trusted sources like USDA and the AAP, and I’ll say when it needs a pediatrician.\n\n(This prototype has a few answers built in. Try a check, or one of these.)', { chips: this.starterLabels().slice(0, 3) });
+  }
+  alts(setId) {
+    const set = this.altSets()[setId];
+    this.setState({ typing: true });
+    this.later(() => { this.setState({ typing: false }); this.push([{ from: 'nouri', kind: 'alts', text: set.text, set: setId }]); }, 900);
+  }
+
+  runScan(method, pid, said) {
+    const k = this.kidObj();
+    if (this.noteMode() === 'B' && k.allergens.length && !this.state.consentSeen) {
+      this.setState({ overlay: 'consent', pendingScan: [method, pid, said] }); return;
+    }
+    const first = { photo: 'Reading the label photo', barcode: 'Found barcode 0 12345 67890 5', upc: 'Looking up UPC ' + said, link: 'Opening the store page' }[method];
+    const steps = [first, 'Matching it in USDA FoodData Central', k.allergens.length ? 'Checking ' + k.name + '’s allergies: ' + k.allergens.join(', ').toLowerCase() : 'Checking ' + k.name + '’s diet: ' + k.diet.toLowerCase(), 'Comparing with ' + k.pron + ' last ' + k.checked + ' checks'];
+    const me = { photo: 'Sent a label photo', barcode: 'Scanned a barcode', upc: 'UPC ' + said, link: said }[method];
+    this.setState({ screen: 'chat', overlay: null, lastPid: pid });
+    const pidMsg = 'p' + this.state.seq;
+    this.push([{ from: 'me', kind: 'text', text: me }, { from: 'nouri', kind: 'progress', steps: steps, step: 0, pmark: pidMsg }]);
+    const tick = (i) => {
+      this.setState({ msgs: this.state.msgs.map((m) => (m.pmark === pidMsg ? Object.assign({}, m, { step: i }) : m)) });
+      if (i < steps.length) { this.later(() => tick(i + 1), 650); return; }
+      this.push([{ from: 'nouri', kind: 'result', pid: pid, kid: k.id, method: method }]);
+      const r = this.products()[pid].byKid[k.id];
+      this.later(() => {
+        if (r.contains) this.nouri('Please don’t give this to ' + k.name + '. It contains ' + r.contains + ', which is on ' + k.pron + ' allergy list. I found it in the ingredients and in the “Contains” line.\n\nWant peanut-free options instead?', { chips: ['Show peanut-free options', 'Save to ' + k.name + '’s avoid list', k.name + ' already ate some'] }, 600);
+        else if (r.alts) this.nouri(k.id === 'anya' ? 'Want egg-safe options with less sugar?' : 'Want options with less sugar and more fiber?', { chips: ['Show better options', 'Save to ' + k.name + '’s avoid list', 'Why does sugar matter under 2?'].slice(0, k.id === 'anya' ? 3 : 2) }, 600);
+        else this.nouri('Nice find. Want me to add it to ' + k.name + '’s favorites?', { chips: ['Add to ' + k.name + '’s favorites', k.insightChip] }, 600);
+      }, 400);
+    };
+    this.later(() => tick(1), 650);
+  }
+
+  // ---------- view models ----------
+  noteMode() { return (this.props.allergyNote ?? 'B').charAt(0); }
+  resultView(pid, kidId, method) {
+    const p = this.products()[pid];
+    const r = p.byKid[kidId];
+    const c = this.tone(r.tone);
+    const kid = this.kids()[kidId];
+    const kname = kid.name;
+    const allergic = kid.allergens.length > 0;
+    const mode = this.noteMode();
+    const fromPack = !method || method === 'photo';
+    const list = kid.allergens.join(' or ').toLowerCase();
+    let okText = 'No ' + list + ' found';
+    if (mode === 'C') okText = fromPack ? 'No ' + list + ' found on the label photo you took' : 'No ' + list + ' in the store listing. The pack itself may differ.';
+    let note = '';
+    if (allergic && mode === 'A') note = 'Nouri checks what’s printed on the pack and in product data, and AI can make mistakes. Always read the label yourself before serving ' + kname + '.';
+
+    return {
+      name: p.name, label: r.label, summary: r.summary, icon: c.icon,
+      bandStyle: 'display: flex; align-items: center; gap: 12px; padding: 14px; background: ' + c.tint + '; color: ' + c.fg,
+      solidStyle: this.dot(r.tone, 40),
+      isContains: !!r.contains, containsTitle: r.contains ? 'Contains ' + r.contains + '. ' + kname + ' is allergic.' : '', containsTerms: r.containsTerms || [],
+      hasMay: !!r.may, allergen: r.may || '',
+      showEvidence: allergic && mode !== 'C' && !!p.allergenLine, evidence: p.allergenLine || '', evidenceSrc: fromPack ? 'Read from your photo:' : 'From the store listing:',
+      allergenClear: !r.contains && !r.may && allergic,
+      allergenOk: okText,
+      confirmNudge: allergic && !fromPack && !r.contains,
+      confirmText: 'I checked the ingredients from the store’s listing. Snap the back of the pack and I’ll check the allergy line too.',
+      hasGood: r.good.length > 0,
+      colsStyle: r.good.length > 0 ? 'display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px' : 'display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 10px',
+      hasNote: !!note, note: note,
+      good: r.good, watch: r.watch, relate: r.relate, sources: r.sources,
+      hasAlts: !!r.alts,
+      openDetails: () => this.setState({ overlay: 'details', sheet: { pid: pid, kid: kidId, method: method }, per: 'serving' }),
+      showAlts: () => { this.push([{ from: 'me', kind: 'text', text: 'Show better options' }]); this.alts(r.alts); },
+      kname: kname
+    };
+  }
+
+  renderVals() {
+    const st = this.state;
+    const k = this.kidObj();
+    const kids = this.kids();
+    const used = st.used == null ? (this.props.freeUsed ?? 8) : st.used;
+    const tabOn = 'min-width: 72px; min-height: 52px; border: none; background: transparent; color: #FBF6EE; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; font-weight: 700';
+    const tabOff = 'min-width: 72px; min-height: 52px; border: none; background: transparent; color: #C9B9A3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; font-weight: 500';
+
+    const recent = k.recent.map((r) => { const c = this.tone(r.tone); return { name: r.name, when: r.when, label: r.tone === 'no' ? 'Not a fit for ' + k.name : c.short, icon: c.icon, dotStyle: this.dot(r.tone, 30) }; });
+
+    const msgs = st.msgs.map((m) => {
+      const v = Object.assign({}, m, {
+        isMe: m.from === 'me' && m.kind === 'text', isNote: m.kind === 'note',
+        isNouriText: m.from === 'nouri' && m.kind === 'text', isOptions: m.kind === 'options', isUpc: m.kind === 'upc', isLink: m.kind === 'link',
+        isProgress: m.kind === 'progress', isResult: m.kind === 'result', isAlts: m.kind === 'alts', 
+        hasSources: !!m.sources, hasChips: !!(m.chips && m.chips.length), open: !m.done
+      });
+      v.chipItems = (m.chips || []).map((l) => ({ label: l, pick: () => { this.push([{ from: 'me', kind: 'text', text: l }]); this.respond(l); } }));
+      if (m.kind === 'progress') {
+        v.stepItems = m.steps.map((s, i) => ({ text: s, done: i < m.step, active: i === m.step, waiting: i > m.step,
+          textStyle: 'font-size: 14px; ' + (i <= m.step ? 'color: #3A2E26; font-weight: 600' : 'color: #6A5A4E') }));
+      }
+      if (m.kind === 'result') v.r = this.resultView(m.pid, m.kid, m.method);
+      if (m.kind === 'alts') {
+        v.altItems = this.altSets()[m.set].items.map((a) => { const c = this.tone(a.tone); return Object.assign({}, a, {
+          icon: c.icon, dotStyle: this.dot(a.tone, 30), label: c.short,
+          buy: () => this.setState({ overlay: 'buy', buyItem: Object.assign({}, a, { label: c.short }) }) }); });
+      }
+      return v;
+    });
+
+    let d = { rows: [], flagged: [], sourceList: [] };
+    if (st.sheet) {
+      const p = this.products()[st.sheet.pid];
+      const rv = this.resultView(st.sheet.pid, st.sheet.kid, st.sheet.method);
+      const mult = st.per === 'pack' ? p.mult : 1;
+      const pill = { bad: ['#F7E0DC', '#85291F', 'High'], low: ['#F7EBD3', '#6F4407', 'Low'], good: ['#E4EFE1', '#2F5535', 'Good'], ok: ['#F4E9D7', '#3A2E26', 'Okay'], neutral: ['#FFFFFF', '#FFFFFF', ''] };
+      d = Object.assign({}, rv, { brand: p.brand, size: p.size, ingredients: p.ingredients, flagged: p.flagged,
+        rows: p.rows.map((r) => { const pc = pill[r[3]]; const val = Math.round(r[1] * mult * 10) / 10; return { name: r[0], value: val + r[2], note: pc[2], pillStyle: 'min-width: 52px; min-height: 26px; padding: 0 8px; border-radius: 999px; background: ' + pc[0] + '; color: ' + pc[1] + '; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center' }; }),
+        sourceList: ['Nutrition: USDA FoodData Central branded foods (public domain), matched by barcode', 'Sugar and age guidance: AAP and the Dietary Guidelines for Americans', 'Allergy and diet checks: ' + kids[st.sheet.kid].name + '’s profile, set by you'] });
+      d.bandStyle = d.bandStyle + '; border-radius: 20px';
+    }
+    const segOn = 'min-height: 40px; border: none; border-radius: 999px; background: #FFFFFF; color: #3A2E26; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 1px 3px rgba(58,46,38,0.12)';
+    const segOff = 'min-height: 40px; border: none; border-radius: 999px; background: transparent; color: #6A5A4E; font-size: 14px; font-weight: 600; cursor: pointer';
+    const sw = (on) => 'width: 52px; height: 32px; flex-shrink: 0; border: none; border-radius: 999px; padding: 3px; background: ' + (on ? '#3F6B45' : '#CDBFA8') + '; cursor: pointer; display: flex; justify-content: ' + (on ? 'flex-end' : 'flex-start');
+    const knob = 'width: 26px; height: 26px; border-radius: 999px; background: #FFFFFF; display: block';
+
+    const noticed = k.noticed.filter((n) => !st.forgot[n.id]).map((n) => Object.assign({}, n, { forget: () => this.setState({ forgot: Object.assign({}, st.forgot, { [n.id]: true }) }) }));
+
+    return {
+      isHome: st.screen === 'home', isChat: st.screen === 'chat', isKid: st.screen === 'kid', showNav: st.screen !== 'chat',
+      kid: Object.assign({}, k, { allergenChips: k.allergens }), noAllergens: k.allergens.length === 0,
+      homeLine: k.id === 'anya' ? 'What’s on Anya’s plate today?' : 'What’s Kabir snacking on today?',
+      starters: this.starterLabels().map((l) => ({ label: l, pick: () => (l === 'Check a snack' ? this.openScanFlow() : this.ask(l)) })),
+      insightPick: () => this.ask(k.insightChip),
+      recent: recent, noticed: noticed, noNoticed: noticed.length === 0,
+      msgs: msgs, typing: st.typing, upcVal: st.upcVal, linkVal: st.linkVal, chatVal: st.chatVal,
+      scanTiles: [
+        { title: 'Photo of the label', sub: 'Best: reads ingredients and warnings', icon: 'M4 8.5A2.5 2.5 0 0 1 6.5 6H8l1.5-2h5L16 6h1.5A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5zM12 9a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z', pick: () => this.setState({ overlay: 'photo' }) },
+        { title: 'Scan the barcode', sub: 'Fastest in the store aisle', icon: 'M4 6v12M7 6v12M10 6v12M14 6v12M16 6v12M20 6v12', pick: () => { this.setState({ overlay: 'barcode' }); this.later(() => { if (this.state.overlay === 'barcode') this.runScan('barcode', 'oat'); }, 2200); } },
+        { title: 'Type the UPC', sub: 'When the camera can’t focus', icon: 'M4 7h16M4 12h16M4 17h10', pick: () => this.push([{ from: 'nouri', kind: 'upc' }]) },
+        { title: 'Paste a link', sub: 'From Walmart, Target, Amazon…', icon: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1', pick: () => this.push([{ from: 'nouri', kind: 'link' }]) }
+      ],
+      onUpc: (e) => this.setState({ upcVal: e.target.value }),
+      onLink: (e) => this.setState({ linkVal: e.target.value }),
+      onChat: (e) => this.setState({ chatVal: e.target.value }),
+      onChatKey: (e) => { if (e.key === 'Enter') { const v = this.state.chatVal.trim(); if (v) { this.setState({ chatVal: '' }); this.push([{ from: 'me', kind: 'text', text: v }]); this.respond(v); } } },
+      sendChat: () => { const v = st.chatVal.trim(); if (!v) return; this.setState({ chatVal: '' }); this.push([{ from: 'me', kind: 'text', text: v }]); this.respond(v); },
+      submitUpc: () => { const v = st.upcVal.trim() || '0 98765 43210 9'; this.setState({ upcVal: '', msgs: st.msgs.map((m) => (m.kind === 'upc' ? Object.assign({}, m, { done: true }) : m)) }); this.later(() => this.runScan('upc', 'pnut', v), 20); },
+      submitLink: () => { const v = st.linkVal.trim() || 'target.com/p/spinach-veggie-puffs'; this.setState({ linkVal: '', msgs: st.msgs.map((m) => (m.kind === 'link' ? Object.assign({}, m, { done: true }) : m)) }); this.later(() => this.runScan('link', 'puffs', v), 20); },
+      openChat: () => this.openChatFlow(), openScan: () => this.openScanFlow(),
+      goHome: () => this.setState({ screen: 'home', overlay: null }), goKid: () => this.setState({ screen: 'kid', overlay: null }),
+      homeCurrent: st.screen === 'home' ? 'page' : 'false', kidCurrent: st.screen === 'kid' ? 'page' : 'false',
+      homeTabStyle: st.screen === 'home' ? tabOn : tabOff, kidTabStyle: st.screen === 'kid' ? tabOn : tabOff,
+      ovKids: st.overlay === 'kids', ovPhoto: st.overlay === 'photo', ovCamera: st.overlay === 'camera', ovBarcode: st.overlay === 'barcode',
+      ovDetails: st.overlay === 'details' && !!st.sheet, ovBuy: st.overlay === 'buy' && !!st.buyItem, ovConsent: st.overlay === 'consent',
+      acceptConsent: () => { const ps = st.pendingScan; this.setState({ consentSeen: true, overlay: null, pendingScan: null }); if (ps) this.later(() => this.runScan(ps[0], ps[1], ps[2]), 30); },
+      openPhotoGuide: () => this.setState({ overlay: 'photo' }),
+      reportIssue: () => { this.setState({ screen: 'chat' }); this.later(() => this.nouri('Thanks for helping. What did Nouri get right or wrong? If it’s about an allergy, tell me the product and I’ll send it to the team to check first.', {}, 300), 20); },
+      openKidSwitch: () => this.setState({ overlay: 'kids' }), closeOverlay: () => this.setState({ overlay: null }),
+      openCamera: () => this.setState({ overlay: 'camera' }), shootPhoto: () => this.runScan('photo', 'oat'),
+      barcodeToUpc: () => { this.setState({ overlay: null, screen: 'chat' }); this.later(() => this.push([{ from: 'nouri', kind: 'upc' }]), 20); },
+      kidRows: Object.keys(kids).map((id) => { const kk = kids[id]; const on = id === st.kid; return { name: kk.name, initial: kk.initial, avatarBg: kk.avatarBg, age: kk.age, watchShort: kk.allergens.length ? 'allergies: ' + kk.watchShort : kk.diet.toLowerCase(), on: on ? 'true' : 'false',
+        style: 'min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 18px; cursor: pointer; color: #3A2E26; background: #FFFFFF; border: ' + (on ? '2px solid #3A2E26' : '1px solid #EADFCB'),
+        pick: () => { const changed = id !== st.kid; this.setState({ kid: id, overlay: null }); if (changed && st.msgs.length) this.later(() => this.push([{ from: 'nouri', kind: 'note', text: 'Now helping with ' + kk.name + ' · ' + kk.age }]), 30); } }; }),
+      d: d, perServing: () => this.setState({ per: 'serving' }), perPack: () => this.setState({ per: 'pack' }),
+      perServingOn: st.per === 'serving' ? 'true' : 'false', perPackOn: st.per === 'pack' ? 'true' : 'false',
+      perServingStyle: st.per === 'serving' ? segOn : segOff, perPackStyle: st.per === 'pack' ? segOn : segOff,
+      askAboutDetails: () => { this.setState({ overlay: null }); this.push([{ from: 'me', kind: 'text', text: 'Tell me more about this' }]); this.respond('about this'); },
+      buy: st.buyItem || { name: '', label: '', why: '' }, buyStore: st.buyStore,
+      storeOpts: ['Walmart', 'Target', 'Amazon'].map((s) => ({ label: s, on: s === st.buyStore ? 'true' : 'false', style: s === st.buyStore ? 'min-height: 44px; border: 2px solid #3A2E26; border-radius: 14px; background: #FFFFFF; color: #3A2E26; font-size: 14.5px; font-weight: 700; cursor: pointer' : 'min-height: 44px; border: 1px solid #E2D4BD; border-radius: 14px; background: #FFFFFF; color: #6A5A4E; font-size: 14.5px; font-weight: 600; cursor: pointer', pick: () => this.setState({ buyStore: s }) })),
+      permCart: st.permCart ? 'true' : 'false', permOrder: st.permOrder ? 'true' : 'false',
+      cartSwitch: sw(st.permCart), orderSwitch: sw(st.permOrder), cartKnob: knob, orderKnob: knob,
+      toggleCart: () => this.setState({ permCart: !st.permCart }), toggleOrder: () => this.setState({ permOrder: !st.permOrder }),
+      buyCta: st.permCart ? 'Add to ' + st.buyStore + ' cart' : 'Open on ' + st.buyStore,
+      confirmBuy: () => { const it = st.buyItem; const store = st.buyStore; this.setState({ overlay: null }); this.nouri(st.permCart ? 'Added ' + it.name + ' to your ' + store + ' cart. I won’t place an order without your OK.' : 'Opening ' + it.name + ' on ' + store + '.', st.permCart ? { chips: ['Open my ' + store + ' cart'] } : {}, 600); },
+      used: used
+    };
+  }
+}
+</script>
+</body>
+</html>
