@@ -17,7 +17,7 @@ from ..models.product import Product, NutritionFacts, NovaGroup
 
 BASE_URL = "https://api.nal.usda.gov/fdc/v1"
 
-# Respect HTTP_PROXY / HTTPS_PROXY env vars (needed on Walmart corp network)
+# Respect HTTP_PROXY / HTTPS_PROXY env vars when a network requires a proxy
 _PROXIES: dict | None = None
 _http_proxy = os.getenv("HTTP_PROXY") or os.getenv("http_proxy")
 _https_proxy = os.getenv("HTTPS_PROXY") or os.getenv("https_proxy")

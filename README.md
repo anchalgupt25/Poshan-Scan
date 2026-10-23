@@ -270,7 +270,7 @@ Edit `backend/services/demo_products_in.py` (Indian products) or `demo_products_
 
 ## 🗺️ Roadmap
 
-- [ ] LLM narration layer (Claude via Element LLM Gateway) for richer verdict text
+- [ ] LLM narration layer (Claude via the Anthropic API) for richer verdict text
 - [ ] Full OCR nutrition panel parsing (currently ingredient-flags only)
 - [ ] Barcode image upload for server-side decode
 - [ ] Comparison mode (scan two products side by side)

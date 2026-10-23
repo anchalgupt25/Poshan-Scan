@@ -6,7 +6,7 @@ Two contexts:
 
 LLM flow:
   1. Build rich system prompt from child profile + scan + history.
-  2. POST to Element LLM Gateway (if ELEMENT_LLM_API_KEY is set).
+  2. Call the Anthropic Claude API (if ANTHROPIC_API_KEY is set).
   3. On failure / missing key  → intelligent rule-based fallback engine.
 
 Disclaimer: all output is educational information only — not medical advice.
@@ -23,17 +23,11 @@ from fastapi import APIRouter
 
 from ...db.database import get_db, fetch_one, decode_json_field
 from ...models.child import ChildProfile
+from .ownership import resolve_owner
 
 router = APIRouter(prefix="/nouri", tags=["nouri"])
 
-_LLM_API_KEY  = os.getenv("ELEMENT_LLM_API_KEY", "")
-_LLM_API_URL  = os.getenv(
-    "ELEMENT_LLM_API_URL",
-    "https://api.element.walmart.com/v1/chat/completions",
-)
-_LLM_MODEL    = os.getenv("ELEMENT_LLM_MODEL", "gpt-4o-mini")
-
-# Direct Anthropic Claude API support — used when ELEMENT_LLM_API_KEY is unset.
+# Anthropic Claude API — the only LLM provider.
 _ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 _ANTHROPIC_MODEL   = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-5")
 
@@ -66,18 +60,17 @@ async def nouri_chat(request: Request) -> dict:
     body = await request.json()
     req  = ChatRequest(body)
 
-    child = await _load_child(req.child_id)
+    owner = resolve_owner(
+        request.headers.get("authorization"),
+        request.headers.get("x-session-id"),
+    )
+    child = await _load_child(req.child_id, owner)
 
     # Greet sentinel  (__greet or __greet:flag)
     is_greet   = req.message.startswith("__greet")
     greet_mode = req.message.split(":")[-1] if ":" in req.message else "tab"
 
-    # Provider precedence: Element gateway → direct Anthropic → rule-based
-    if _LLM_API_KEY:
-        try:
-            return await _llm_response(req, child, is_greet, greet_mode)
-        except Exception:
-            pass
+    # Provider precedence: Anthropic Claude → rule-based fallback
     if _ANTHROPIC_API_KEY:
         try:
             return await _anthropic_response(req, child, is_greet, greet_mode)
@@ -87,7 +80,7 @@ async def nouri_chat(request: Request) -> dict:
     return _rule_based_response(req, child, is_greet, greet_mode)
 
 
-# ─── Direct Anthropic call (used when ELEMENT_LLM_API_KEY is not set) ────────
+# ─── Anthropic Claude call ───────────────────────────────────────────────────
 
 
 async def _anthropic_response(
@@ -134,12 +127,26 @@ async def _anthropic_response(
 # ─── Child loader ─────────────────────────────────────────────────────────────
 
 
-async def _load_child(child_id: int | None) -> ChildProfile | None:
+async def _load_child(child_id: int | None, owner=None) -> ChildProfile | None:
+    """Load the child whose profile seeds the bot's system prompt.
+
+    Scoped to `owner`: the profile's name and allergen list get injected into
+    the prompt, so an unscoped lookup would leak one family's child details
+    into another family's conversation.
+    """
     if not child_id:
         return None
     db = await get_db()
     try:
-        row = await fetch_one(db, "SELECT * FROM children WHERE id = ?", (child_id,))
+        if owner is not None:
+            pred, params = owner.where()
+            row = await fetch_one(
+                db,
+                f"SELECT * FROM children WHERE id = ? AND {pred}",
+                (child_id, *params),
+            )
+        else:
+            row = await fetch_one(db, "SELECT * FROM children WHERE id = ?", (child_id,))
         if not row:
             return None
         return ChildProfile(
@@ -155,46 +162,6 @@ async def _load_child(child_id: int | None) -> ChildProfile | None:
         )
     finally:
         await db.close()
-
-
-# ─── LLM call ────────────────────────────────────────────────────────────────
-
-
-async def _llm_response(
-    req: ChatRequest,
-    child: ChildProfile | None,
-    is_greet: bool,
-    greet_mode: str,
-) -> dict:
-    system = _build_system_prompt(child, req.scan_data, req.scan_history, req.context)
-
-    messages = [{"role": "system", "content": system}]
-    for h in req.history:
-        role = "assistant" if h.get("role") == "nouri" else "user"
-        messages.append({"role": role, "content": h.get("content", "")})
-
-    user_msg = _greet_user_msg(greet_mode, req.context) if is_greet else req.message
-    messages.append({"role": "user", "content": user_msg})
-
-    async with httpx.AsyncClient(timeout=20) as client:
-        resp = await client.post(
-            _LLM_API_URL,
-            headers={"Authorization": f"Bearer {_LLM_API_KEY}", "Content-Type": "application/json"},
-            json={
-                "model":       _LLM_MODEL,
-                "messages":    messages,
-                "temperature": 0.4,
-                "max_tokens":  400,
-            },
-        )
-        resp.raise_for_status()
-        data = resp.json()
-
-    text  = data["choices"][0]["message"]["content"].strip()
-    chips = _extract_chips(text) or _default_chips(req.context, req.scan_data)
-    # Strip chip block from text if present
-    text  = re.sub(r"\[CHIPS\].*$", "", text, flags=re.DOTALL).strip()
-    return {"text": text, "chips": chips}
 
 
 def _greet_user_msg(greet_mode: str, context: str) -> str:
