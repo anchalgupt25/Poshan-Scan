@@ -4,7 +4,14 @@ Production: uses Resend (https://resend.com — 100 emails/day free).
 Dev / no key: logs the OTP to stdout so testing works without signup.
 
 Set RESEND_API_KEY in backend/.env to enable real email delivery.
-Set RESEND_FROM (e.g. 'Nouri Scan <onboarding@resend.dev>') for the sender.
+Set RESEND_FROM to an address on a domain verified in Resend.
+
+**The sender decides who can receive.** `onboarding@resend.dev` is Resend's
+shared sandbox address: mail from it is delivered only to the Resend account
+owner's own inbox, and every other recipient is refused with HTTP 403. Used in
+production it looks like "OTP works for me and for nobody else", which is
+exactly how it presented. `nouriscan.app` has been verified since May 2026, so
+the sender must be an address on it.
 """
 from __future__ import annotations
 
@@ -17,7 +24,11 @@ import httpx
 logger = logging.getLogger(__name__)
 
 _RESEND_API   = "https://api.resend.com/emails"
-_DEFAULT_FROM = "Nouri Scan <onboarding@resend.dev>"
+_DEFAULT_FROM = "NouriScan <no-reply@nouriscan.app>"
+
+# Resend's shared sandbox domain. Mail from it reaches the account owner and
+# no one else, so it must never be the sender in production.
+_SANDBOX_DOMAIN = "resend.dev"
 
 
 async def send_otp_email(to_email: str, code: str) -> Tuple[bool, str]:
@@ -38,6 +49,16 @@ async def send_otp_email(to_email: str, code: str) -> Tuple[bool, str]:
         print(f"\n📧 OTP for {to_email}: {code}\n")
         return True, "dev-console"
 
+    if _SANDBOX_DOMAIN in sender:
+        # Loud, and on every send: this is a configuration fault that otherwise
+        # shows up only as a 403 the recipient never sees.
+        logger.error(
+            "RESEND_FROM is %r, on Resend's sandbox domain. Mail from it reaches "
+            "only the Resend account owner; every other recipient gets a 403. "
+            "Set RESEND_FROM to an address on a verified domain.",
+            sender,
+        )
+
     subject = f"Your Nouri Scan code: {code}"
     html = f"""<!DOCTYPE html>
 <html><body style="font-family: -apple-system, BlinkMacSystemFont, sans-serif; background:#FBF6EE; padding:40px 20px;">
@@ -51,6 +72,19 @@ async def send_otp_email(to_email: str, code: str) -> Tuple[bool, str]:
   </div>
 </body></html>"""
 
+    payload: dict = {
+        "from": sender,
+        "to": [to_email],
+        "subject": subject,
+        "html": html,
+        "text": f"Your Nouri Scan code: {code}\n\nIt expires in 10 minutes.",
+    }
+    # Replies to a no-reply address are otherwise lost in a closed beta, where
+    # a confused parent replying to the code email is a real support channel.
+    reply_to = os.getenv("RESEND_REPLY_TO", "").strip()
+    if reply_to:
+        payload["reply_to"] = reply_to
+
     try:
         async with httpx.AsyncClient(timeout=15) as client:
             r = await client.post(
@@ -59,17 +93,25 @@ async def send_otp_email(to_email: str, code: str) -> Tuple[bool, str]:
                     "Authorization": f"Bearer {api_key}",
                     "Content-Type": "application/json",
                 },
-                json={
-                    "from": sender,
-                    "to": [to_email],
-                    "subject": subject,
-                    "html": html,
-                    "text": f"Your Nouri Scan code: {code}\n\nIt expires in 10 minutes.",
-                },
+                json=payload,
             )
             if r.status_code >= 400:
-                logger.error("Resend error %s: %s", r.status_code, r.text[:300])
-                return False, f"resend error {r.status_code}"
+                # Resend's own sentence, in the log. The status code alone does
+                # not say whether the sender, the key or the recipient is at
+                # fault, and this failure cost an afternoon for want of it.
+                logger.error(
+                    "Resend refused the message: HTTP %s %s (from=%r to=%r)",
+                    r.status_code, r.text[:400], sender, to_email,
+                )
+                if r.status_code == 403 and _SANDBOX_DOMAIN in sender:
+                    logger.error(
+                        "This is the sandbox-sender fault above: RESEND_FROM must "
+                        "be an address on a domain verified in Resend."
+                    )
+                # The caller's message goes to the browser, so it carries no
+                # vendor detail: Resend's 403 text quotes the account owner's
+                # email address.
+                return False, "email_provider_refused"
             data = r.json()
             return True, data.get("id", "sent")
     except Exception as e:
