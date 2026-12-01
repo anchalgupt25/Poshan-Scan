@@ -6,16 +6,27 @@ import {
   setTorch,
   isTorchAvailable,
 } from '../../utils/nativeScan';
-import { hapticNotify } from '../../utils/platform';
+import {
+  startWebBarcodeScan,
+  webCameraPermissionState,
+  webScanSupported,
+  webTorchAvailable,
+  setWebTorch,
+} from '../../utils/webScan';
+import { hapticNotify, isNative } from '../../utils/platform';
 import './liveScanner.css';
 
 /**
- * Full-screen live barcode scanner for the native app.
+ * Full-screen live barcode scanner, over either engine.
  *
- * The ML Kit plugin renders the camera feed *behind* a transparent WKWebView,
- * so everything visible here is HTML drawn on top of the live camera: the
- * dimmed surround, the reticle, and the controls. That's what lets the scanner
- * look like part of NouriScan rather than a stock system sheet.
+ * Native: the ML Kit plugin renders the camera feed *behind* a transparent
+ * WKWebView, so everything visible here is HTML drawn on top of the live
+ * camera.
+ *
+ * Web: there is no transparent webview to render behind, so the feed is a
+ * <video> underneath the same overlay. Everything else — the reticle, the
+ * mask, the controls — is shared, which is the point: one scanner, two ways
+ * of getting frames.
  *
  * Props:
  *   onDetected(barcode) — called once with the first valid read
@@ -28,35 +39,60 @@ export default function LiveBarcodeScanner({ onDetected, onCancel }) {
   const [torchable, setTorchable] = useState(false);
   const stopRef = useRef(null);
   const settledRef = useRef(false);
+  const videoRef = useRef(null);
+  const native = isNative();
 
   useEffect(() => {
     let cancelled = false;
 
+    const found = (barcode) => {
+      // Guard against a double-fire between the engine's callback and our
+      // own teardown.
+      if (settledRef.current) return;
+      settledRef.current = true;
+      hapticNotify('success');
+      onDetected(barcode);
+    };
+
     (async () => {
       try {
-        let state = await barcodePermissionState();
-        if (state === 'prompt' || state === 'prompt-with-rationale') {
-          const ok = await requestBarcodePermission();
-          state = ok ? 'granted' : 'denied';
+        if (native) {
+          let state = await barcodePermissionState();
+          if (state === 'prompt' || state === 'prompt-with-rationale') {
+            const ok = await requestBarcodePermission();
+            state = ok ? 'granted' : 'denied';
+          }
+          if (cancelled) return;
+
+          if (state !== 'granted' && state !== 'limited') {
+            setPhase('denied');
+            return;
+          }
+
+          setTorchable(await isTorchAvailable());
+          if (cancelled) return;
+
+          stopRef.current = await startLiveBarcodeScan(found);
+        } else {
+          if (!webScanSupported()) {
+            setPhase('error');
+            setErrorMsg(
+              window.isSecureContext === false
+                ? 'The camera needs a secure (https) connection.'
+                : 'This browser cannot use the camera. Type the barcode instead.',
+            );
+            return;
+          }
+          // The <video> is rendered before this effect runs, so it exists.
+          // getUserMedia prompts here; on Safari that is the only way to
+          // learn the permission state at all.
+          stopRef.current = await startWebBarcodeScan(videoRef.current, found);
+          if (cancelled) {
+            await stopRef.current?.();
+            return;
+          }
+          setTorchable(webTorchAvailable(videoRef.current));
         }
-        if (cancelled) return;
-
-        if (state !== 'granted' && state !== 'limited') {
-          setPhase('denied');
-          return;
-        }
-
-        setTorchable(await isTorchAvailable());
-        if (cancelled) return;
-
-        stopRef.current = await startLiveBarcodeScan((barcode) => {
-          // Guard against a double-fire between the plugin's callback and
-          // our own teardown.
-          if (settledRef.current) return;
-          settledRef.current = true;
-          hapticNotify('success');
-          onDetected(barcode);
-        });
 
         if (cancelled) {
           await stopRef.current?.();
@@ -65,8 +101,19 @@ export default function LiveBarcodeScanner({ onDetected, onCancel }) {
         setPhase('scanning');
       } catch (err) {
         if (cancelled) return;
+        // getUserMedia reports a refusal as NotAllowedError; everything else
+        // is a real fault worth showing.
+        const name = err?.name || '';
+        if (name === 'NotAllowedError' || name === 'SecurityError') {
+          setPhase('denied');
+          return;
+        }
         setPhase('error');
-        setErrorMsg(err?.message || 'Could not start the camera.');
+        setErrorMsg(
+          name === 'NotFoundError'
+            ? 'No camera found on this device.'
+            : err?.message || 'Could not start the camera.',
+        );
       }
     })();
 
@@ -85,7 +132,8 @@ export default function LiveBarcodeScanner({ onDetected, onCancel }) {
 
   const handleTorch = async () => {
     const next = !torchOn;
-    await setTorch(next);
+    if (native) await setTorch(next);
+    else await setWebTorch(videoRef.current, next);
     setTorchOn(next);
   };
 
@@ -100,9 +148,11 @@ export default function LiveBarcodeScanner({ onDetected, onCancel }) {
             {phase === 'denied' ? 'Camera access is off' : 'Camera unavailable'}
           </h2>
           <p className="scanner-fallback-body">
-            {phase === 'denied'
-              ? 'NouriScan needs the camera to read barcodes. Turn it on in Settings → NouriScan → Camera, then come back.'
-              : errorMsg}
+            {phase !== 'denied'
+              ? errorMsg
+              : native
+                ? 'NouriScan needs the camera to read barcodes. Turn it on in Settings → NouriScan → Camera, then come back.'
+                : 'NouriScan needs the camera to read barcodes. Allow camera access for nouriscan.app in your browser settings, then try again. On iPhone that is Settings → Safari → Camera; in Chrome, tap the icon beside the address bar.'}
           </p>
           <button className="btn-primary" onClick={handleCancel}>
             Enter the barcode instead
@@ -114,6 +164,18 @@ export default function LiveBarcodeScanner({ onDetected, onCancel }) {
 
   return (
     <div className="scanner-overlay">
+      {/* On web the camera is a real element under the overlay; on native the
+          feed is behind a transparent webview and there is nothing to render. */}
+      {!native && (
+        <video
+          ref={videoRef}
+          className="scanner-video"
+          playsInline
+          muted
+          autoPlay
+        />
+      )}
+
       {/* Dimmed surround with a clear cut-out over the reticle */}
       <div className="scanner-mask scanner-mask-top" />
       <div className="scanner-mask scanner-mask-bottom" />

@@ -20,6 +20,22 @@ html.barcode-scanning-active .bottom-nav {
   display: none !important;
 }
 
+/* The camera element, web only. On native there is no <video>: the feed is
+   behind a transparent webview, which is why .scanner-overlay has no
+   background of its own. Here the video provides it, sitting under every
+   other layer of the overlay. */
+.scanner-video {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Fill the viewport without letterboxing; a barcode held near the reticle
+     stays inside the sensor's view either way. */
+  object-fit: cover;
+  background: #000;
+  z-index: 9998;
+}
+
 .scanner-overlay {
   position: fixed;
   inset: 0;

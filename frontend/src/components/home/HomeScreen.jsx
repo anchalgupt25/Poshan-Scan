@@ -8,7 +8,8 @@ import './home.css';
 // Barcode leads. It resolves to an exact product from a curated database,
 // which makes it both the fastest path and the most accurate one — photo OCR
 // has to read a label that may be creased, glared, or partly out of frame.
-// In the iOS app this opens a live camera scanner; on the web it's manual entry.
+// This opens a live camera scanner wherever there is a camera — the iOS app
+// and any mobile browser — and falls back to manual entry on a desktop.
 const scanMethods = [
   {
     id: 'barcode',

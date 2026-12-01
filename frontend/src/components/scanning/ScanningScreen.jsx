@@ -10,6 +10,7 @@ import {
 } from '../../utils/api';
 import { isNative, haptic, hapticNotify } from '../../utils/platform';
 import { captureLabelPhoto } from '../../utils/nativeScan';
+import { webScanSupported } from '../../utils/webScan';
 import LiveBarcodeScanner from './LiveBarcodeScanner';
 import './scanning.css';
 
@@ -37,6 +38,11 @@ export default function ScanningScreen() {
   const [liveScanOpen, setLiveScanOpen] = useState(false);
   const fileInputRef = useRef(null);
   const native = isNative();
+  // Live scanning is no longer a native-only feature: a mobile browser with a
+  // camera can do it too (webScan.js). `canLiveScan` is what the UI branches
+  // on from here — `native` stays for the things that really are app-only,
+  // like the system photo picker.
+  const canLiveScan = native || webScanSupported();
 
   const goToResult = (scanResult) => {
     setSelectedProduct(scanResult);
@@ -217,8 +223,8 @@ export default function ScanningScreen() {
         </div>
 
         <div className="scrollable" style={{ padding: '16px 24px 24px' }}>
-          {native ? (
-            /* In the iOS app we have a real scanner — lead with it. */
+          {canLiveScan ? (
+            /* A real scanner, in the app or in a mobile browser — lead with it. */
             <div className="live-scan-cta">
               <div className="live-scan-cta-icon">📷</div>
               <div className="live-scan-cta-title">Point and scan</div>
@@ -235,19 +241,20 @@ export default function ScanningScreen() {
             </div>
           ) : (
             <div className="scan-tip" style={{ marginBottom: 20 }}>
-              <div className="scan-tip-icon">📱</div>
+              <div className="scan-tip-icon">⌨️</div>
               <div>
-                <strong>Live camera scanning is in the NouriScan iOS app.</strong>
+                <strong>Type the barcode below.</strong>
                 <div style={{ fontSize: 13, color: 'var(--ink-muted)', marginTop: 4, lineHeight: 1.5 }}>
-                  On the web, type the UPC below — we look it up instantly across USDA + Open Food Facts.
-                  Or use <strong>📷 Photograph the label</strong> from home.
+                  We look it up instantly across USDA + Open Food Facts. Live camera scanning
+                  needs a phone camera — open nouriscan.app on your phone for that, or use{' '}
+                  <strong>📷 Photograph the label</strong> from home.
                 </div>
               </div>
             </div>
           )}
 
-          <div className="section-label" style={{ marginTop: native ? 24 : 0 }}>
-            {native ? 'OR ENTER IT MANUALLY' : 'ENTER BARCODE MANUALLY'}
+          <div className="section-label" style={{ marginTop: canLiveScan ? 24 : 0 }}>
+            {canLiveScan ? 'OR ENTER IT MANUALLY' : 'ENTER BARCODE MANUALLY'}
           </div>
 
           <div className="barcode-example">
