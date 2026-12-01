@@ -31,13 +31,49 @@ _DEFAULT_FROM = "NouriScan <no-reply@nouriscan.app>"
 _SANDBOX_DOMAIN = "resend.dev"
 
 
+def _usable_sender(configured: str) -> str:
+    """The address to send from, which is not always the one configured.
+
+    A sender on Resend's sandbox domain cannot deliver to anyone but the
+    account owner, so in a beta it means *every new sign-up fails* while the
+    owner's own testing succeeds. That is a configuration fault with no safe
+    reading, and the environment that carries it is not always reachable: here
+    it was set in the Render dashboard, which overrides the blueprint in the
+    repository, so the repository could not correct it.
+
+    So the sandbox sender is refused and the verified default used instead. A
+    deliberate sandbox sender — testing deliverability, say — is still possible
+    with RESEND_ALLOW_SANDBOX=1, which has to be set on purpose.
+    """
+    configured = (configured or "").strip()
+    if not configured:
+        return _DEFAULT_FROM
+    if _SANDBOX_DOMAIN not in configured:
+        return configured
+    if os.getenv("RESEND_ALLOW_SANDBOX", "").strip() == "1":
+        logger.warning(
+            "RESEND_FROM is %r, on Resend's sandbox domain, and "
+            "RESEND_ALLOW_SANDBOX=1 — mail will reach only the Resend account "
+            "owner.", configured,
+        )
+        return configured
+    logger.error(
+        "RESEND_FROM is %r, on Resend's sandbox domain: mail from it reaches "
+        "only the Resend account owner and every other recipient is refused "
+        "with 403. Sending from %r instead. Fix RESEND_FROM where it is set "
+        "(for this service, the Render dashboard).",
+        configured, _DEFAULT_FROM,
+    )
+    return _DEFAULT_FROM
+
+
 async def send_otp_email(to_email: str, code: str) -> Tuple[bool, str]:
     """Send a 6-digit OTP to `to_email`. Returns (ok, message_or_id).
 
     Without RESEND_API_KEY, just logs the code (dev mode).
     """
     api_key = os.getenv("RESEND_API_KEY", "").strip()
-    sender  = os.getenv("RESEND_FROM", _DEFAULT_FROM)
+    sender  = _usable_sender(os.getenv("RESEND_FROM", _DEFAULT_FROM))
 
     if not api_key:
         # Dev fallback — print the OTP so the developer can sign in
@@ -48,16 +84,6 @@ async def send_otp_email(to_email: str, code: str) -> Tuple[bool, str]:
         logger.warning("=" * 60)
         print(f"\n📧 OTP for {to_email}: {code}\n")
         return True, "dev-console"
-
-    if _SANDBOX_DOMAIN in sender:
-        # Loud, and on every send: this is a configuration fault that otherwise
-        # shows up only as a 403 the recipient never sees.
-        logger.error(
-            "RESEND_FROM is %r, on Resend's sandbox domain. Mail from it reaches "
-            "only the Resend account owner; every other recipient gets a 403. "
-            "Set RESEND_FROM to an address on a verified domain.",
-            sender,
-        )
 
     subject = f"Your Nouri Scan code: {code}"
     html = f"""<!DOCTYPE html>
